@@ -22,7 +22,7 @@
   <title>BeforeGo Auth</title>
   <meta
     name="description"
-    content="Create your BeforeGo account and keep your first 10 checklist prompts."
+    content="Create your BeforeGo account and keep your first 10 checklist generations."
   />
 </svelte:head>
 
@@ -31,7 +31,7 @@
     <p class="eyebrow">Account</p>
     <h1>{isSignup ? 'Create your BeforeGo account' : 'Welcome back'}</h1>
     <p class="lede">
-      Save your checklist history, keep your first 10 prompts, and unlock more
+      Save your checklist history, keep your first 10 checklist generations, and unlock more
       when premium is ready.
     </p>
 
@@ -44,7 +44,7 @@
 
     {#if data.reason === 'guest_limit'}
       <p class="limit-copy">
-        You have used all 3 guest previews. Create an account to keep going and unlock 10 saved prompts.
+        You have used all 3 guest previews. Create an account to keep going and unlock 10 custom checklist generations.
       </p>
     {/if}
 

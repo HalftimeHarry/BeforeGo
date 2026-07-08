@@ -22,11 +22,16 @@ const guestExampleActivities = new Set(
   checklistScenarios.map((scenario) => scenario.label.trim().toLowerCase())
 );
 
+const RECENT_CHECKLISTS_PER_PAGE = 4;
+
 function createEmptyDashboard() {
   return {
     activityCount: 0,
     checklistCount: 0,
-    recentChecklists: []
+    recentChecklists: [],
+    recentChecklistPage: 1,
+    recentChecklistPageCount: 1,
+    recentChecklistTotal: 0
   };
 }
 
@@ -50,6 +55,7 @@ function createEmptyUserSettings() {
   };
 }
 
+/** @param {unknown} value */
 function checkboxToBoolean(value) {
   return value === true || value === 'true' || value === 'on' || value === 1 || value === '1';
 }
@@ -68,6 +74,11 @@ const activitySchema = z.object({
 
 export const load = async ({ locals, cookies, url }) => {
   const form = await superValidate(zod4(activitySchema));
+  const requestedRecentPage = Number(url.searchParams.get('recentPage') || '1');
+  const recentChecklistPage =
+    Number.isFinite(requestedRecentPage) && requestedRecentPage > 0
+      ? Math.floor(requestedRecentPage)
+      : 1;
 
   let dashboard = null;
   let userProfile = createEmptyUserProfile();
@@ -83,8 +94,8 @@ export const load = async ({ locals, cookies, url }) => {
           locals.pb.collection('checklists').getList(1, 1, {
             filter: `user = "${locals.user.id}"`
           }),
-          locals.pb.collection('checklists').getList(1, 4, {
-            filter: `user = "${locals.user.id}"`,
+          locals.pb.collection('checklists').getList(recentChecklistPage, RECENT_CHECKLISTS_PER_PAGE, {
+            filter: `user = "${locals.user.id}" && status != "archived"`,
             expand: 'activity'
           }),
           getUserProfile(locals.pb, locals.user.id),
@@ -94,6 +105,9 @@ export const load = async ({ locals, cookies, url }) => {
       dashboard = {
         activityCount: activitiesResult.totalItems,
         checklistCount: checklistsResult.totalItems,
+        recentChecklistPage: recentChecklistsResult.page,
+        recentChecklistPageCount: recentChecklistsResult.totalPages || 1,
+        recentChecklistTotal: recentChecklistsResult.totalItems,
         recentChecklists: recentChecklistsResult.items.map((checklist) => ({
           id: checklist.id,
           title: checklist.title,
@@ -145,7 +159,7 @@ export const actions = {
         return setError(
           form,
           'activity',
-          'Guests can try the example activities only. Create an account to unlock 10 free custom prompts.'
+          'Guests can try the example activities only. Create an account to unlock 10 free custom checklist generations.'
         );
       }
 
@@ -172,7 +186,7 @@ export const actions = {
       return setError(
         form,
         'activity',
-        'You have used your 10 free prompts. Upgrade to keep generating checklists.'
+        'You have used your 10 free checklist generations. Upgrade to keep generating checklists.'
       );
     }
 
@@ -248,7 +262,7 @@ export const actions = {
 
       throw redirect(303, '/?profileSaved=1');
     } catch (error) {
-      if (error?.status === 303) {
+      if ((/** @type {{ status?: unknown }} */ (error))?.status === 303) {
         throw error;
       }
 
@@ -274,7 +288,7 @@ export const actions = {
 
       throw redirect(303, '/?settingsSaved=1');
     } catch (error) {
-      if (error?.status === 303) {
+      if ((/** @type {{ status?: unknown }} */ (error))?.status === 303) {
         throw error;
       }
 

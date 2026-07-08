@@ -13,24 +13,28 @@ import {
 import { createChecklistFromPrompt } from '$lib/server/checklist-generator';
 
 const serverEnv = /** @type {Record<string, string | undefined>} */ (privateEnv);
-const rawPocketBaseUser = serverEnv.PUBLIC_POCKETBASE_USER;
-const rawPocketBasePassword = serverEnv.PUBLIC_POCKETBASE_PASSWORD;
+const rawDevLoginEmail =
+  serverEnv.DEV_DEFAULT_LOGIN_EMAIL ||
+  serverEnv.PUBLIC_POCKETBASE_USER;
+const rawDevLoginPassword =
+  serverEnv.DEV_DEFAULT_LOGIN_PASSWORD ||
+  serverEnv.PUBLIC_POCKETBASE_PASSWORD;
 
 const DEFAULT_POCKETBASE_USER =
-  typeof rawPocketBaseUser === 'string'
-    ? rawPocketBaseUser.trim()
+  typeof rawDevLoginEmail === 'string'
+    ? rawDevLoginEmail.trim()
     : '';
 
 const DEFAULT_POCKETBASE_PASSWORD =
-  typeof rawPocketBasePassword === 'string'
-    ? rawPocketBasePassword.trim()
+  typeof rawDevLoginPassword === 'string'
+    ? rawDevLoginPassword.trim()
     : '';
 
 const authSchema = z
   .object({
     mode: z.enum(['login', 'signup']),
     name: z.string().trim().max(120).optional().default(''),
-    email: z.email('Enter a valid email address.'),
+    email: z.string().trim().toLowerCase().email('Enter a valid email address.'),
     password: z.string().min(8, 'Use at least 8 characters.'),
     confirmPassword: z.string().optional().default('')
   })
@@ -102,11 +106,13 @@ export const actions = {
       return fail(400, { form });
     }
 
+    const normalizedEmail = form.data.email.trim().toLowerCase();
+
     try {
       if (form.data.mode === 'signup') {
         await locals.pb.collection('users').create({
           name: form.data.name,
-          email: form.data.email,
+          email: normalizedEmail,
           password: form.data.password,
           passwordConfirm: form.data.confirmPassword,
           prompt_generation_count: 0,
@@ -118,16 +124,26 @@ export const actions = {
       }
 
       await locals.pb.collection('users').authWithPassword(
-        form.data.email,
+        normalizedEmail,
         form.data.password
       );
 
       locals.user = serializeUser(locals.pb.authStore.record);
     } catch (error) {
-      const messageText =
-        form.data.mode === 'signup'
-          ? 'Could not create that account. Try a different email.'
-          : 'Invalid email or password.';
+      const maybeStatus =
+        typeof error === 'object' && error !== null && 'status' in error
+          ? Number(/** @type {{ status?: unknown }} */ (error).status)
+          : -1;
+
+      let messageText;
+
+      if (form.data.mode === 'signup') {
+        messageText = 'Could not create that account. Try a different email.';
+      } else if (maybeStatus === 0 || maybeStatus >= 500) {
+        messageText = 'Could not reach authentication service. Please try again in a moment.';
+      } else {
+        messageText = 'Invalid email or password.';
+      }
 
       return setError(form, 'email', messageText);
     }
@@ -142,7 +158,7 @@ export const actions = {
         return setError(
           form,
           'email',
-          'You are signed in, but you have used your 10 free prompts. Upgrade to keep generating checklists.'
+          'You are signed in, but you have used your 10 free checklist generations. Upgrade to keep generating checklists.'
         );
       }
 
@@ -192,6 +208,6 @@ export const actions = {
       throw redirect(303, `/checklists/${checklist.id}`);
     }
 
-    return message(form, 'You are signed in and ready to use your free prompts.');
+    return message(form, 'You are signed in and ready to use your free checklist generations.');
   }
 };

@@ -128,6 +128,132 @@ export const checklistScenarios = [
       'Folding chair'
     ],
     memory: 'I already added your tournament-day gear.'
+  },
+  {
+    label: 'Road trip',
+    category: 'travel',
+    keywords: ['road trip', 'drive', 'long drive', 'car trip'],
+    prompt: "I'm heading out on a road trip.",
+    weatherLabel: 'Mock defaults: low 52, high 83',
+    checklist: [
+      'Driver license',
+      'Phone charger',
+      'Navigation ready offline',
+      'Water bottle',
+      'Snacks',
+      'Sunglasses',
+      'Emergency kit',
+      'Playlist or podcast queue'
+    ],
+    memory: 'I already added your road-trip essentials.'
+  },
+  {
+    label: 'Hiking day trip',
+    category: 'outdoors',
+    keywords: ['hike', 'hiking', 'trail', 'day hike'],
+    prompt: "I'm heading out for a hiking day trip.",
+    weatherLabel: 'Mock defaults: low 49, high 74',
+    checklist: [
+      'Trail shoes',
+      'Water bottle',
+      'Electrolytes',
+      'Sun hat',
+      'Sunscreen',
+      'Trail snacks',
+      'Light layer',
+      'Downloaded trail map'
+    ],
+    memory: 'I already added your day-hike basics.'
+  },
+  {
+    label: 'School field trip',
+    category: 'school',
+    keywords: ['field trip', 'school trip', 'school outing', 'class trip'],
+    prompt: "I'm getting ready for a school field trip.",
+    weatherLabel: 'Mock defaults: low 57, high 78',
+    checklist: [
+      'Permission slip',
+      'Lunch or snack',
+      'Water bottle',
+      'Comfortable shoes',
+      'Jacket or hoodie',
+      'Teacher contact info',
+      'Any medication',
+      'Backpack'
+    ],
+    memory: 'I already added your field-trip essentials.'
+  },
+  {
+    label: 'Doctor appointment',
+    category: 'health',
+    keywords: ['doctor', 'clinic', 'medical appointment', 'checkup'],
+    prompt: "I'm heading to a doctor appointment.",
+    weatherLabel: 'Mock defaults: low 61, high 77',
+    checklist: [
+      'Insurance card',
+      'Photo ID',
+      'Appointment details',
+      'Medication list',
+      'Questions for the doctor',
+      'Water bottle',
+      'Phone charger',
+      'Payment card'
+    ],
+    memory: 'I already added your appointment essentials.'
+  },
+  {
+    label: 'Grocery run',
+    category: 'custom',
+    keywords: ['groceries', 'grocery', 'supermarket', 'costco'],
+    prompt: "I'm heading out for a grocery run.",
+    weatherLabel: 'Mock defaults: low 63, high 82',
+    checklist: [
+      'Shopping list',
+      'Reusable bags',
+      'Wallet or payment card',
+      'Store membership card',
+      'Cooler bag for cold items',
+      'Water bottle',
+      'Coupons or app login',
+      'Meal plan notes'
+    ],
+    memory: 'I already added your grocery-run basics.'
+  },
+  {
+    label: 'Music festival',
+    category: 'event',
+    keywords: ['festival', 'concert', 'music festival', 'live show'],
+    prompt: "I'm heading to a music festival.",
+    weatherLabel: 'Mock defaults: low 66, high 88',
+    checklist: [
+      'Festival ticket',
+      'Portable charger',
+      'Refillable water bottle',
+      'Sunscreen',
+      'Hat or bandana',
+      'Comfortable shoes',
+      'Light layer for evening',
+      'Clear bag if required'
+    ],
+    memory: 'I already added your festival-day essentials.'
+  },
+  {
+    label: 'Picnic in the park',
+    category: 'outdoors',
+    keywords: ['picnic', 'park', 'outdoor lunch', 'blanket'],
+    prompt: "I'm planning a picnic in the park.",
+    weatherLabel: 'Mock defaults: low 64, high 81',
+    checklist: [
+      'Picnic blanket',
+      'Packed food',
+      'Drinks',
+      'Napkins',
+      'Trash bag',
+      'Sunscreen',
+      'Bug spray',
+      'Portable speaker or games'
+    ],
+    memory: 'I already added your picnic essentials.'
   }
 ];
 

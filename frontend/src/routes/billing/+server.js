@@ -24,6 +24,8 @@ function resolveCheckoutUrl(product) {
 export const GET = ({ url }) => {
   const product = url.searchParams.get('product') === 'credits' ? 'credits' : 'subscription';
   const tier = String(url.searchParams.get('tier') || '').trim().toLowerCase();
+  const credits = String(url.searchParams.get('credits') || '').trim();
+  const variant = String(url.searchParams.get('variant') || '').trim().toLowerCase();
   const checkoutUrl = resolveCheckoutUrl(product);
 
   if (!checkoutUrl) {
@@ -47,6 +49,14 @@ export const GET = ({ url }) => {
 
   if (tier) {
     target.searchParams.set('tier', tier);
+  }
+
+  if (credits) {
+    target.searchParams.set('credits', credits);
+  }
+
+  if (variant) {
+    target.searchParams.set('variant', variant);
   }
 
   throw redirect(303, target.toString());

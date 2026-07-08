@@ -1,11 +1,44 @@
 <script>
   import '../app.css';
+  import { page } from '$app/stores';
   import { onMount } from 'svelte';
 
   export let data;
 
   let showBackToTop = false;
   let showMobileMenu = false;
+
+  let sidebarProfileForm = {
+    homeEnvironment: '',
+    climateNotes: '',
+    region: '',
+    terrainNotes: '',
+    seasonalContext: ''
+  };
+
+  let sidebarSettingsForm = {
+    checklistDetail: 'balanced',
+    packingStyle: 'balanced',
+    aiTone: 'practical',
+    climateSensitivity: 'standard',
+    priorityNotes: ''
+  };
+
+  const profileEnvironmentOptions = [
+    'desert',
+    'mountains',
+    'coast',
+    'forest',
+    'urban',
+    'suburban',
+    'rural',
+    'other'
+  ];
+
+  const detailLevelOptions = ['brief', 'balanced', 'thorough'];
+  const packingStyleOptions = ['minimal', 'balanced', 'thorough'];
+  const toneOptions = ['practical', 'friendly', 'upbeat', 'calm'];
+  const climateSensitivityOptions = ['standard', 'high', 'very high'];
 
   onMount(() => {
     const updateVisibility = () => {
@@ -37,11 +70,6 @@
       label: 'Dashboard',
       href: '/',
       icon: 'M4 11.5 12 5l8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z'
-    },
-    {
-      label: 'New checklist',
-      href: '/#create',
-      icon: 'M12 5v14M5 12h14'
     }
   ];
 
@@ -71,6 +99,24 @@
         ]
       : [])
   ];
+
+  $: showDashboardSidebar = data.user && $page.url.pathname === '/';
+
+  $: sidebarProfileForm = {
+    homeEnvironment: $page.data.userProfile?.homeEnvironment || '',
+    climateNotes: $page.data.userProfile?.climateNotes || '',
+    region: $page.data.userProfile?.region || '',
+    terrainNotes: $page.data.userProfile?.terrainNotes || '',
+    seasonalContext: $page.data.userProfile?.seasonalContext || ''
+  };
+
+  $: sidebarSettingsForm = {
+    checklistDetail: $page.data.userSettings?.checklistDetail || 'balanced',
+    packingStyle: $page.data.userSettings?.packingStyle || 'balanced',
+    aiTone: $page.data.userSettings?.aiTone || 'practical',
+    climateSensitivity: $page.data.userSettings?.climateSensitivity || 'standard',
+    priorityNotes: $page.data.userSettings?.priorityNotes || ''
+  };
 </script>
 
 {#if data.user}
@@ -104,15 +150,12 @@
 
         <div class="mobile-menu-meta">
           <div class="quota-card">
-            <p class="sidebar-label">Free tier</p>
-            <strong>{data.quota?.remaining ?? 0} prompts left</strong>
+            <p class="sidebar-label">Free plan</p>
+            <strong>{data.quota?.remaining ?? 0} checklist generations left</strong>
             <span>{data.quota?.used ?? 0} of {data.quota?.limit ?? 10} used</span>
 
             <div class="quota-actions">
               <a class="quota-action" href="/pricing#pro" on:click={closeMobileMenu}>Upgrade plan</a>
-              <a class="quota-action secondary-action" href="/pricing#basic" on:click={closeMobileMenu}
-                >Buy credits</a
-              >
             </div>
           </div>
 
@@ -128,9 +171,21 @@
         <img src="/beforego-logo.svg" alt="BeforeGo logo" />
       </a>
 
-      <form method="POST" action="/logout">
-        <button type="submit" class="sidebar-logout">Log out</button>
-      </form>
+      <div class="account-card">
+        <div class="account-avatar" aria-hidden="true">
+          {(data.user.name || data.user.email).charAt(0).toUpperCase()}
+        </div>
+        <div class="account-copy">
+          <div class="account-identity">
+            <p>{data.user.name || 'BeforeGo member'}</p>
+            <strong>{data.user.email}</strong>
+          </div>
+
+          <form method="POST" action="/logout" class="account-logout-form">
+            <button type="submit" class="account-logout">Log out</button>
+          </form>
+        </div>
+      </div>
 
       <nav class="sidebar-nav" aria-label="Dashboard navigation">
         {#each dashboardNav as item}
@@ -145,31 +200,203 @@
 
       <div class="sidebar-meta">
         <div class="quota-card">
-          <p class="sidebar-label">Free tier</p>
-          <strong>{data.quota?.remaining ?? 0} prompts left</strong>
+          <p class="sidebar-label">Free plan</p>
+          <strong>{data.quota?.remaining ?? 0} checklist generations left</strong>
           <span>{data.quota?.used ?? 0} of {data.quota?.limit ?? 10} used</span>
 
           <div class="quota-actions">
             <a class="quota-action" href="/pricing#pro">Upgrade plan</a>
-            <a class="quota-action secondary-action" href="/pricing#basic">Buy credits</a>
           </div>
         </div>
 
-        <div class="account-card">
-          <div class="account-avatar" aria-hidden="true">
-            {(data.user.name || data.user.email).charAt(0).toUpperCase()}
+        {#if showDashboardSidebar}
+          <div class="sidebar-stats">
+            <article class="sidebar-panel sidebar-stat-card">
+              <p class="sidebar-label">Activities planned</p>
+              <strong>{$page.data.dashboard?.activityCount ?? 0}</strong>
+              <span>Every checklist starts from a real activity you describe.</span>
+            </article>
+
+            <article class="sidebar-panel sidebar-stat-card">
+              <p class="sidebar-label">Checklists created</p>
+              <strong>{$page.data.dashboard?.checklistCount ?? 0}</strong>
+              <span>Generated checklists stay ready to reopen and edit.</span>
+            </article>
           </div>
-          <div class="account-copy">
-            <div>
-              <p>{data.user.name || 'BeforeGo member'}</p>
-              <strong>{data.user.email}</strong>
+
+          <details class="sidebar-panel sidebar-details">
+            <summary class="sidebar-summary">
+              <div>
+                <p class="sidebar-label">User profile</p>
+                <strong>Where do you live?</strong>
+              </div>
+              <span class="sidebar-summary-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                  <path d="M9 5l7 7-7 7" />
+                </svg>
+              </span>
+            </summary>
+
+            <div class="sidebar-details-body">
+              {#if $page.data.profileSaved}
+                <p class="sidebar-feedback success">Profile saved.</p>
+              {/if}
+
+              {#if $page.data.profileSaveFailed}
+                <p class="sidebar-feedback error">Profile settings are not available yet. Run the PocketBase migrations and try again.</p>
+              {/if}
+
+              <form method="POST" action="/?/profile" class="sidebar-form">
+                <label for="sidebarHomeEnvironment">
+                  <span class="sidebar-label">Home environment</span>
+                  <select
+                    id="sidebarHomeEnvironment"
+                    name="homeEnvironment"
+                    bind:value={sidebarProfileForm.homeEnvironment}
+                  >
+                    <option value="">Choose one</option>
+                    {#each profileEnvironmentOptions as option}
+                      <option value={option}>{option}</option>
+                    {/each}
+                  </select>
+                </label>
+
+                <label for="sidebarRegion">
+                  <span class="sidebar-label">Region</span>
+                  <input
+                    id="sidebarRegion"
+                    name="region"
+                    type="text"
+                    bind:value={sidebarProfileForm.region}
+                    placeholder="Southwest US, Alps, Pacific Northwest"
+                  />
+                </label>
+
+                <label for="sidebarClimateNotes">
+                  <span class="sidebar-label">Climate notes</span>
+                  <textarea
+                    id="sidebarClimateNotes"
+                    name="climateNotes"
+                    rows="3"
+                    bind:value={sidebarProfileForm.climateNotes}
+                    placeholder="Dry heat, sudden storms, deep snow, high UV..."
+                  ></textarea>
+                </label>
+
+                <label for="sidebarTerrainNotes">
+                  <span class="sidebar-label">Terrain notes</span>
+                  <textarea
+                    id="sidebarTerrainNotes"
+                    name="terrainNotes"
+                    rows="3"
+                    bind:value={sidebarProfileForm.terrainNotes}
+                    placeholder="Mostly flat, steep hikes, loose sand, rocky roads..."
+                  ></textarea>
+                </label>
+
+                <label for="sidebarSeasonalContext">
+                  <span class="sidebar-label">Seasonal context</span>
+                  <input
+                    id="sidebarSeasonalContext"
+                    name="seasonalContext"
+                    type="text"
+                    bind:value={sidebarProfileForm.seasonalContext}
+                    placeholder="Hot summer afternoons, winter wind, rainy season"
+                  />
+                </label>
+
+                <button type="submit" class="sidebar-submit">Save profile</button>
+              </form>
             </div>
+          </details>
 
-            <form method="POST" action="/logout" class="account-logout-form">
-              <button type="submit" class="account-logout">Log out</button>
-            </form>
-          </div>
-        </div>
+          <details class="sidebar-panel sidebar-details">
+            <summary class="sidebar-summary">
+              <div>
+                <p class="sidebar-label">User settings</p>
+                <strong>How should the AI think?</strong>
+              </div>
+              <span class="sidebar-summary-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                  <path d="M9 5l7 7-7 7" />
+                </svg>
+              </span>
+            </summary>
+
+            <div class="sidebar-details-body">
+              {#if $page.data.settingsSaved}
+                <p class="sidebar-feedback success">Settings saved.</p>
+              {/if}
+
+              {#if $page.data.settingsSaveFailed}
+                <p class="sidebar-feedback error">AI settings are not available yet. Run the PocketBase migrations and try again.</p>
+              {/if}
+
+              <form method="POST" action="/?/settings" class="sidebar-form">
+                <label for="sidebarChecklistDetail">
+                  <span class="sidebar-label">Checklist detail</span>
+                  <select
+                    id="sidebarChecklistDetail"
+                    name="checklistDetail"
+                    bind:value={sidebarSettingsForm.checklistDetail}
+                  >
+                    {#each detailLevelOptions as option}
+                      <option value={option}>{option}</option>
+                    {/each}
+                  </select>
+                </label>
+
+                <label for="sidebarPackingStyle">
+                  <span class="sidebar-label">Packing style</span>
+                  <select
+                    id="sidebarPackingStyle"
+                    name="packingStyle"
+                    bind:value={sidebarSettingsForm.packingStyle}
+                  >
+                    {#each packingStyleOptions as option}
+                      <option value={option}>{option}</option>
+                    {/each}
+                  </select>
+                </label>
+
+                <label for="sidebarAiTone">
+                  <span class="sidebar-label">AI tone</span>
+                  <select id="sidebarAiTone" name="aiTone" bind:value={sidebarSettingsForm.aiTone}>
+                    {#each toneOptions as option}
+                      <option value={option}>{option}</option>
+                    {/each}
+                  </select>
+                </label>
+
+                <label for="sidebarClimateSensitivity">
+                  <span class="sidebar-label">Climate sensitivity</span>
+                  <select
+                    id="sidebarClimateSensitivity"
+                    name="climateSensitivity"
+                    bind:value={sidebarSettingsForm.climateSensitivity}
+                  >
+                    {#each climateSensitivityOptions as option}
+                      <option value={option}>{option}</option>
+                    {/each}
+                  </select>
+                </label>
+
+                <label for="sidebarPriorityNotes">
+                  <span class="sidebar-label">Priority notes</span>
+                  <textarea
+                    id="sidebarPriorityNotes"
+                    name="priorityNotes"
+                    rows="3"
+                    bind:value={sidebarSettingsForm.priorityNotes}
+                    placeholder="Always include hydration, sun protection, traction, layers..."
+                  ></textarea>
+                </label>
+
+                <button type="submit" class="sidebar-submit">Save settings</button>
+              </form>
+            </div>
+          </details>
+        {/if}
 
       </div>
     </aside>
@@ -223,7 +450,7 @@
   .dashboard-shell {
     min-height: 100vh;
     display: grid;
-    grid-template-columns: 300px minmax(0, 1fr);
+    grid-template-columns: 280px minmax(0, 1fr);
     position: relative;
   }
 
@@ -233,14 +460,14 @@
   }
 
   .sidebar {
-    padding: 26px 20px;
+    padding: 22px 16px;
     border-right: 1px solid rgba(255, 255, 255, 0.1);
     background:
       linear-gradient(180deg, rgba(5, 16, 22, 0.88), rgba(10, 27, 35, 0.82)),
       radial-gradient(circle at top, rgba(242, 184, 75, 0.12), transparent 32%);
     display: grid;
     grid-template-rows: auto auto 1fr;
-    gap: 24px;
+    gap: 12px;
   }
 
   .sidebar-brand img {
@@ -251,7 +478,7 @@
 
   .sidebar-nav {
     display: grid;
-    gap: 10px;
+    gap: 4px;
   }
 
   .sidebar form {
@@ -261,38 +488,29 @@
   .sidebar-link {
     display: flex;
     align-items: center;
-    gap: 12px;
-    min-height: 46px;
-    padding: 0 14px;
-    border-radius: 14px;
+    gap: 7px;
+    min-height: 30px;
+    padding: 0 8px;
+    border-radius: 7px;
     color: #f4efe4;
     text-decoration: none;
-    background:
-      linear-gradient(180deg, rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0.05)),
-      rgba(8, 22, 29, 0.88);
+    background: rgba(255, 255, 255, 0.06);
     border: 1px solid rgba(255, 255, 255, 0.14);
-    box-shadow: 0 7px 20px rgba(0, 0, 0, 0.22);
-    font-weight: 700;
+    box-shadow: none;
+    font-weight: 600;
+    font-size: 0.88rem;
     line-height: 1.1;
-    transition:
-      transform 0.12s ease,
-      box-shadow 0.2s ease,
-      border-color 0.2s ease,
-      background 0.2s ease;
+    transition: background 0.2s ease, border-color 0.2s ease;
   }
 
   .sidebar-link:hover {
-    transform: translateY(-1px);
-    background:
-      linear-gradient(180deg, rgba(255, 217, 151, 0.26), rgba(255, 217, 151, 0.14)),
-      rgba(8, 22, 29, 0.94);
-    border-color: rgba(255, 217, 151, 0.34);
-    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.28);
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.22);
   }
 
   .sidebar-link svg {
-    width: 17px;
-    height: 17px;
+    width: 14px;
+    height: 14px;
     stroke: currentColor;
     fill: none;
     stroke-width: 2;
@@ -305,6 +523,11 @@
     align-self: end;
     display: grid;
     gap: 14px;
+  }
+
+  .sidebar-stats {
+    display: grid;
+    gap: 12px;
   }
 
   .sidebar-label {
@@ -321,6 +544,154 @@
     border-radius: 18px;
     background: rgba(255, 255, 255, 0.05);
     border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .sidebar-panel {
+    padding: 16px;
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .sidebar-stat-card strong,
+  .sidebar-summary strong {
+    display: block;
+    margin-top: 6px;
+    color: #fff0c9;
+  }
+
+  .sidebar-stat-card strong {
+    font-size: 1.8rem;
+    line-height: 1;
+  }
+
+  .sidebar-stat-card span {
+    display: block;
+    margin-top: 8px;
+    color: rgba(244, 239, 228, 0.72);
+    font-size: 0.9rem;
+  }
+
+  .sidebar-details {
+    display: grid;
+    gap: 14px;
+  }
+
+  .sidebar-summary {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .sidebar-summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .sidebar-summary-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 999px;
+    display: grid;
+    place-items: center;
+    flex: 0 0 auto;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: #ffe3a3;
+    transition:
+      transform 0.2s ease,
+      background 0.2s ease,
+      border-color 0.2s ease;
+  }
+
+  .sidebar-summary-icon svg {
+    width: 16px;
+    height: 16px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  details[open] .sidebar-summary-icon {
+    transform: rotate(90deg);
+    background: rgba(255, 217, 151, 0.14);
+    border-color: rgba(255, 217, 151, 0.22);
+  }
+
+  .sidebar-details-body {
+    display: grid;
+    gap: 14px;
+  }
+
+  .sidebar-form {
+    display: grid;
+    gap: 12px;
+  }
+
+  .sidebar-form label {
+    display: grid;
+    gap: 8px;
+  }
+
+  .sidebar-form input,
+  .sidebar-form select,
+  .sidebar-form textarea {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 14px;
+    background: rgba(10, 22, 28, 0.95);
+    color: inherit;
+    font: inherit;
+  }
+
+  .sidebar-form select {
+    color-scheme: dark;
+  }
+
+  .sidebar-form select option {
+    background: #08141a;
+    color: #f4efe4;
+  }
+
+  .sidebar-form textarea {
+    resize: vertical;
+    min-height: 84px;
+  }
+
+  .sidebar-form input:focus,
+  .sidebar-form select:focus,
+  .sidebar-form textarea:focus {
+    outline: 2px solid rgba(255, 217, 151, 0.45);
+    outline-offset: 2px;
+  }
+
+  .sidebar-feedback {
+    margin: 0;
+    font-size: 0.92rem;
+  }
+
+  .sidebar-feedback.success {
+    color: #b8f3c6;
+  }
+
+  .sidebar-feedback.error {
+    color: #ffb4a6;
+  }
+
+  .sidebar-submit {
+    width: fit-content;
+    padding: 12px 16px;
+    border: 0;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #f2b24f, #ffdb96);
+    color: #10212d;
+    font-weight: 700;
+    cursor: pointer;
   }
 
   .quota-card strong,
@@ -341,38 +712,49 @@
   .quota-actions {
     display: grid;
     gap: 8px;
-    margin-top: 14px;
+    margin-top: 8px;
   }
 
   .quota-action {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-height: 40px;
-    padding: 0 14px;
-    border-radius: 999px;
+    min-height: 30px;
+    padding: 0 10px;
+    border-radius: 7px;
     text-decoration: none;
-    font-weight: 700;
-    background: linear-gradient(135deg, #f2b24f, #ffdb96);
-    color: #10212d;
+    font-weight: 600;
+    font-size: 0.88rem;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: #f4efe4;
+    transition: background 0.2s ease, border-color 0.2s ease;
   }
 
-  .secondary-action {
-    background: rgba(255, 255, 255, 0.06);
-    color: #f4efe4;
-    border: 1px solid rgba(255, 255, 255, 0.14);
+  .quota-action:hover {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.22);
   }
 
   .account-card {
     display: grid;
     grid-template-columns: auto 1fr;
-    gap: 12px;
+    gap: 10px;
     align-items: center;
+    padding: 12px;
+    border-radius: 14px;
   }
 
   .account-copy {
-    display: grid;
-    gap: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .account-identity {
+    min-width: 0;
   }
 
   .account-logout-form {
@@ -380,8 +762,8 @@
   }
 
   .account-logout {
-    min-height: 36px;
-    padding: 0 12px;
+    min-height: 30px;
+    padding: 0 10px;
     border-radius: 999px;
     border: 1px solid rgba(255, 255, 255, 0.14);
     background: rgba(255, 255, 255, 0.06);
@@ -392,17 +774,32 @@
   .account-card p {
     margin: 0;
     color: rgba(244, 239, 228, 0.72);
+    font-size: 0.82rem;
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .account-card strong {
+    margin-top: 2px;
+    font-size: 0.86rem;
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .account-avatar {
-    width: 42px;
-    height: 42px;
-    border-radius: 14px;
+    width: 34px;
+    height: 34px;
+    border-radius: 11px;
     display: grid;
     place-items: center;
     background: linear-gradient(135deg, #f2b24f, #ffdb96);
     color: #10212d;
     font-weight: 800;
+    font-size: 0.86rem;
   }
 
   .sidebar-logout,

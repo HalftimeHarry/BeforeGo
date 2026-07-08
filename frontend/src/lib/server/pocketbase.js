@@ -121,7 +121,11 @@ function normalizeValue(value) {
   return String(value || '').trim();
 }
 
-/** @param {import('pocketbase').default} pb */
+/**
+ * @param {import('pocketbase').default} pb
+ * @param {string} collectionName
+ * @param {string} filter
+ */
 async function getFirstRecord(pb, collectionName, filter) {
   const result = await pb.collection(collectionName).getList(1, 1, { filter });
   return result.items[0] || null;
@@ -209,15 +213,32 @@ export function getQuotaState(user) {
  */
 export async function listRecommendedProducts(pb, activityCategory, limit = 4) {
   const category = String(activityCategory || 'custom').trim() || 'custom';
-  const filter = `is_active = true && (target_category = "all" || target_category = "${category}")`;
-  const result = await pb.collection('partner_products').getList(1, limit, {
-    filter,
+  const result = await pb.collection('partner_products').getList(1, Math.max(limit * 5, limit), {
     sort: '+priority,+created'
   });
 
-  return result.items
-    .map((item) => serializePartnerProduct(item))
-    .filter(Boolean);
+  /** @type {NonNullable<App.PageData['recommendations']>} */
+  const recommendations = [];
+
+  for (const item of result.items) {
+    const product = serializePartnerProduct(item);
+
+    if (!product || !product.isActive) {
+      continue;
+    }
+
+    if (product.targetCategory !== 'all' && product.targetCategory !== category) {
+      continue;
+    }
+
+    recommendations.push(product);
+
+    if (recommendations.length >= limit) {
+      break;
+    }
+  }
+
+  return recommendations;
 }
 
 /**

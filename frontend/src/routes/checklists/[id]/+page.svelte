@@ -86,58 +86,85 @@
       <span class="meta-pill">{data.checklist.status}</span>
     </div>
 
-    <div class="list-card">
-      <table>
-        <thead>
-          <tr>
-            <th scope="col">Done</th>
-            <th scope="col">Checklist item</th>
-            <th scope="col">Notes</th>
-          </tr>
-        </thead>
-        <tbody>
-          {#each data.items as item, index}
-            <tr class:checked={item.checked}>
-              <td class="status-cell">
-                <span class="row-icon" aria-hidden="true">
-                  <svg viewBox="0 0 24 24">
-                    <path d={itemIcon} />
-                  </svg>
-                </span>
-              </td>
-              <td>
-                <label>
-                  <input type="checkbox" checked={item.checked} disabled />
-                  <span>{index + 1}. {item.label}</span>
-                </label>
-              </td>
-              <td>{item.notes || 'Ready to pack'}</td>
-            </tr>
-          {/each}
-        </tbody>
-      </table>
-    </div>
+    {#if data.checklistSaved}
+      <p class="feedback success">Checklist updates saved.</p>
+    {/if}
 
-    <div class="actions-row">
-      <button type="button" class="copy-button" on:click={copyChecklistText}>
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d={copyIcon} />
-        </svg>
-        <span>{copyState}</span>
+    {#if data.checklistVisibilityChanged}
+      <p class="feedback success">
+        {data.checklist.status === 'archived'
+          ? 'Checklist hidden from your dashboard.'
+          : 'Checklist restored to your dashboard.'}
+      </p>
+    {/if}
+
+    <form method="POST" action="?/save" class="checklist-form">
+      <div class="list-card">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Done</th>
+              <th scope="col">Checklist item</th>
+              <th scope="col">Notes</th>
+            </tr>
+          </thead>
+          <tbody>
+            {#each data.items as item, index}
+              <tr class:checked={item.checked}>
+                <td class="status-cell">
+                  <span class="row-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24">
+                      <path d={itemIcon} />
+                    </svg>
+                  </span>
+                </td>
+                <td>
+                  <label>
+                    <input type="checkbox" name="checkedItem" value={item.id} checked={item.checked} />
+                    <span>{index + 1}. {item.label}</span>
+                  </label>
+                </td>
+                <td>
+                  <textarea
+                    name={`notes:${item.id}`}
+                    rows="2"
+                    placeholder="Add your own note"
+                  >{item.notes}</textarea>
+                </td>
+              </tr>
+            {/each}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="actions-row">
+        <button type="submit" class="save-button">Save checklist</button>
+        <button type="button" class="copy-button" on:click={copyChecklistText}>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d={copyIcon} />
+          </svg>
+          <span>{copyState}</span>
+        </button>
+        <a href="/">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d={arrowIcon} />
+          </svg>
+          <span>Generate another checklist</span>
+        </a>
+      </div>
+    </form>
+
+    <form method="POST" action="?/visibility" class="secondary-actions">
+      <button type="submit" class="secondary-button">
+        {data.checklist.status === 'archived' ? 'Show on dashboard' : 'Hide from dashboard'}
       </button>
-      <a href="/">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d={arrowIcon} />
-        </svg>
-        <span>Generate another checklist</span>
-      </a>
-    </div>
+    </form>
 
     {#if data.recommendations?.length}
       <section class="recommendation-section" aria-label="Partner recommendations">
         <div class="recommendation-header">
           <p class="eyebrow">Recommended products</p>
-          <p>Partner picks for this checklist category.</p>
+          <p>Partner picks for this checklist category, including exclusive coupons you can print.</p>
         </div>
 
         <div class="recommendation-grid">
@@ -157,7 +184,7 @@
                 <a
                   href={`/partners/click/${product.id}?category=${encodeURIComponent(data.activity.category || 'custom')}`}
                 >
-                  View partner offer
+                  View offer and print coupon
                 </a>
               </div>
             </article>
@@ -233,84 +260,79 @@
   }
 
   .lede {
-    .list-card {
     color: rgba(244, 239, 228, 0.84);
+  }
+
+  .list-card {
+    margin-top: 18px;
   }
 
   .location-note {
     margin: 10px 0 0;
     color: rgba(255, 238, 201, 0.9);
   }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-    }
 
-    thead th {
-      text-align: left;
-      padding: 0 14px 12px;
-      font-size: 0.78rem;
-      text-transform: uppercase;
-      letter-spacing: 0.12em;
-      color: rgba(255, 227, 163, 0.72);
-    }
+  .feedback {
+    margin: 14px 0 0;
+    font-size: 0.95rem;
+  }
 
-    tbody tr {
-      background: rgba(255, 255, 255, 0.02);
-    }
+  .feedback.success {
+    color: #b8f3c6;
+  }
 
-    tbody tr:nth-child(even) {
-      background: rgba(255, 255, 255, 0.06);
-    }
+  .checklist-form {
+    display: grid;
+    gap: 20px;
+  }
 
-    tbody tr.checked {
-      background: rgba(242, 178, 79, 0.08);
-    }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
 
-    td {
-      padding: 14px;
-      vertical-align: top;
-      border-top: 1px solid rgba(255, 255, 255, 0.08);
-      color: rgba(244, 239, 228, 0.92);
-    }
+  thead th {
+    text-align: left;
+    padding: 0 14px 12px;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: rgba(255, 227, 163, 0.72);
+  }
 
-    .status-cell {
-      width: 56px;
-      padding-right: 0;
-    }
+  tbody tr {
+    background: rgba(255, 255, 255, 0.02);
+  }
 
-    .row-icon {
-      width: 28px;
-      height: 28px;
-      border-radius: 10px;
-      display: inline-grid;
-      place-items: center;
-      background: rgba(255, 217, 151, 0.1);
-      border: 1px solid rgba(255, 217, 151, 0.16);
-      color: #ffe3a3;
-    }
+  tbody tr:nth-child(even) {
+    background: rgba(255, 255, 255, 0.06);
+  }
 
-    label {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      font-size: 1rem;
-      font-weight: 600;
-    }
+  tbody tr.checked {
+    background: rgba(242, 178, 79, 0.08);
+  }
 
-    input[type='checkbox'] {
-      width: 18px;
-      height: 18px;
-      accent-color: #f2b24f;
-      flex: 0 0 auto;
-    }
+  td {
+    padding: 14px;
+    vertical-align: top;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    color: rgba(244, 239, 228, 0.92);
+  }
 
-    tbody td:nth-child(3) {
-      color: rgba(244, 239, 228, 0.72);
-    }
-  li:last-child {
-    border-bottom: 0;
-    padding-bottom: 0;
+  .status-cell {
+    width: 56px;
+    padding-right: 0;
+  }
+
+  .row-icon {
+    width: 28px;
+    height: 28px;
+    border-radius: 10px;
+    display: inline-grid;
+    place-items: center;
+    background: rgba(255, 217, 151, 0.1);
+    border: 1px solid rgba(255, 217, 151, 0.16);
+    color: #ffe3a3;
   }
 
   label {
@@ -325,11 +347,23 @@
     width: 18px;
     height: 18px;
     accent-color: #f2b24f;
+    flex: 0 0 auto;
   }
 
-  li p {
-    margin: 8px 0 0 30px;
-    color: rgba(244, 239, 228, 0.7);
+  tbody td:nth-child(3) {
+    color: rgba(244, 239, 228, 0.72);
+  }
+
+  textarea {
+    width: 100%;
+    min-height: 64px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.05);
+    color: inherit;
+    font: inherit;
+    resize: vertical;
   }
 
   .actions-row {
@@ -338,6 +372,13 @@
     flex-wrap: wrap;
     gap: 12px;
     align-items: center;
+  }
+
+  .save-button,
+  .secondary-button,
+  .copy-button {
+    font: inherit;
+    cursor: pointer;
   }
 
   .actions-row a {
@@ -366,6 +407,35 @@
     color: #ffe3a3;
     font: inherit;
     font-weight: 700;
+  }
+
+  .save-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    padding: 0 18px;
+    border-radius: 999px;
+    border: 0;
+    background: linear-gradient(135deg, #f2b24f, #ffdb96);
+    color: #10212d;
+    font-weight: 700;
+  }
+
+  .secondary-actions {
+    margin-top: 12px;
+  }
+
+  .secondary-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0 16px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.06);
+    color: #f4efe4;
   }
 
   .copy-button:hover,

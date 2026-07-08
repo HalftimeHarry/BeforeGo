@@ -1,7 +1,7 @@
 import { error, redirect } from '@sveltejs/kit';
 import { isMissingCollectionContext, listRecommendedProducts } from '$lib/server/pocketbase';
 
-export const load = async ({ locals, params }) => {
+export const load = async ({ locals, params, url }) => {
   if (!locals.user) {
     throw redirect(303, '/auth');
   }
@@ -9,6 +9,7 @@ export const load = async ({ locals, params }) => {
   let checklist;
   let activity;
   let items;
+  /** @type {App.PageData['recommendations']} */
   let recommendations = [];
 
   try {
@@ -55,6 +56,63 @@ export const load = async ({ locals, params }) => {
       checked: Boolean(item.is_checked),
       notes: item.notes || ''
     })),
-    recommendations
+    recommendations,
+    checklistSaved: url.searchParams.get('saved') === '1',
+    checklistVisibilityChanged: url.searchParams.get('visibilityChanged') === '1'
   };
+};
+
+export const actions = {
+  save: async ({ request, locals, params }) => {
+    if (!locals.user) {
+      throw redirect(303, '/auth');
+    }
+
+    const formData = await request.formData();
+    const checklist = await locals.pb.collection('checklists').getOne(params.id);
+    const items = await locals.pb.collection('checklist_items').getFullList({
+      filter: `checklist = "${checklist.id}"`,
+      sort: '+sort_order'
+    });
+
+    const checkedIds = new Set(
+      formData
+        .getAll('checkedItem')
+        .map((value) => String(value || '').trim())
+        .filter(Boolean)
+    );
+
+    for (const item of items) {
+      const notesValue = String(formData.get(`notes:${item.id}`) || '').trim();
+
+      await locals.pb.collection('checklist_items').update(item.id, {
+        is_checked: checkedIds.has(item.id),
+        notes: notesValue
+      });
+    }
+
+    const isCompleted = items.length > 0 && items.every((item) => checkedIds.has(item.id));
+    const nextStatus = checklist.status === 'archived' ? 'archived' : isCompleted ? 'completed' : 'active';
+
+    await locals.pb.collection('checklists').update(checklist.id, {
+      status: nextStatus
+    });
+
+    throw redirect(303, `/checklists/${checklist.id}?saved=1`);
+  },
+
+  visibility: async ({ locals, params }) => {
+    if (!locals.user) {
+      throw redirect(303, '/auth');
+    }
+
+    const checklist = await locals.pb.collection('checklists').getOne(params.id);
+    const nextStatus = checklist.status === 'archived' ? 'active' : 'archived';
+
+    await locals.pb.collection('checklists').update(checklist.id, {
+      status: nextStatus
+    });
+
+    throw redirect(303, `/checklists/${checklist.id}?visibilityChanged=1`);
+  }
 };
