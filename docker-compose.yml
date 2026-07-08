@@ -1,0 +1,26 @@
+services:
+  frontend:
+    build:
+      context: ./frontend
+    container_name: beforego-frontend
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    environment:
+      PUBLIC_POCKETBASE_URL: http://localhost:8090
+    depends_on:
+      - pocketbase
+
+  pocketbase:
+    image: ghcr.io/muchobien/pocketbase:latest
+    container_name: beforego-pocketbase
+    restart: unless-stopped
+    ports:
+      - "8090:8090"
+    command: serve --http=0.0.0.0:8090 --dir=/pb_data --hooksDir=/pb_hooks --migrationsDir=/pb_migrations
+    volumes:
+      - ./backend/pb_data:/pb_data
+      - ./backend/pb_hooks:/pb_hooks
+      - ./backend/pb_migrations:/pb_migrations
