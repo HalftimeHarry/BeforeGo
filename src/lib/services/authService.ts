@@ -3,8 +3,7 @@ import type { AuthSession, User } from '$lib/types/user';
 const baseUrl = import.meta.env.PUBLIC_POCKETBASE_URL ?? '';
 
 export const authService = {
-	async login(email: string, password: string): Promise<AuthSession> {
-		void password;
+	async login(email: string, _password: string): Promise<AuthSession> {
 		return {
 			token: 'placeholder-token',
 			user: {
@@ -17,8 +16,7 @@ export const authService = {
 		};
 	},
 
-	async register(name: string, email: string, password: string): Promise<User> {
-		void password;
+	async register(name: string, email: string, _password: string): Promise<User> {
 		return {
 			id: 'placeholder-user',
 			email,

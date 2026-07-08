@@ -5,8 +5,7 @@ export const tripService = {
 		return [];
 	},
 
-	async getTrip(id: string): Promise<Trip | null> {
-		void id;
+	async getTrip(_id: string): Promise<Trip | null> {
 		return null;
 	},
 
