@@ -1,0 +1,12 @@
+services:
+  pocketbase:
+    image: ghcr.io/muchobien/pocketbase:latest
+    container_name: beforego-pocketbase
+    ports:
+      - "8090:8090"
+    volumes:
+      - pocketbase_data:/pb/pb_data
+    restart: unless-stopped
+
+volumes:
+  pocketbase_data:
