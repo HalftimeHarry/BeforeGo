@@ -1,5 +1,6 @@
 import { checklistScenarios, defaultChecklistScenario } from '$lib/checklist-scenarios';
 import { maybeGenerateAiChecklistItems } from '$lib/server/ai-checklist';
+import { getUserContext } from '$lib/server/pocketbase';
 
 function truncate(value, limit) {
   return value.length > limit ? `${value.slice(0, limit - 1)}…` : value;
@@ -54,28 +55,90 @@ function normalizePlaceRecord(placeRecord) {
 }
 
 /** @param {{ address: string; contact: string; accessNotes: string } | null} placeRecord */
-function buildGenerationPrompt(activityPrompt, placeRecord) {
+function buildGenerationPrompt(activityPrompt, placeRecord, userContext) {
+  const sections = [activityPrompt];
+
   if (!placeRecord) {
-    return activityPrompt;
+    if (!userContext) {
+      return activityPrompt;
+    }
+  }
+
+  if (userContext?.profile) {
+    const profileDetails = [];
+
+    if (userContext.profile.homeEnvironment) {
+      profileDetails.push(`Home environment: ${userContext.profile.homeEnvironment}`);
+    }
+
+    if (userContext.profile.region) {
+      profileDetails.push(`Region: ${userContext.profile.region}`);
+    }
+
+    if (userContext.profile.climateNotes) {
+      profileDetails.push(`Climate notes: ${userContext.profile.climateNotes}`);
+    }
+
+    if (userContext.profile.terrainNotes) {
+      profileDetails.push(`Terrain notes: ${userContext.profile.terrainNotes}`);
+    }
+
+    if (userContext.profile.seasonalContext) {
+      profileDetails.push(`Seasonal context: ${userContext.profile.seasonalContext}`);
+    }
+
+    if (profileDetails.length) {
+      sections.push(`User profile:\n${profileDetails.join('\n')}`);
+    }
+  }
+
+  if (userContext?.settings) {
+    const settingDetails = [];
+
+    if (userContext.settings.checklistDetail) {
+      settingDetails.push(`Checklist detail: ${userContext.settings.checklistDetail}`);
+    }
+
+    if (userContext.settings.packingStyle) {
+      settingDetails.push(`Packing style: ${userContext.settings.packingStyle}`);
+    }
+
+    if (userContext.settings.aiTone) {
+      settingDetails.push(`Tone: ${userContext.settings.aiTone}`);
+    }
+
+    if (userContext.settings.climateSensitivity) {
+      settingDetails.push(`Climate sensitivity: ${userContext.settings.climateSensitivity}`);
+    }
+
+    if (userContext.settings.priorityNotes) {
+      settingDetails.push(`Priority notes: ${userContext.settings.priorityNotes}`);
+    }
+
+    if (settingDetails.length) {
+      sections.push(`User settings:\n${settingDetails.join('\n')}`);
+    }
   }
 
   const details = [];
 
-  if (placeRecord.address) {
+  if (placeRecord?.address) {
     details.push(`Address: ${placeRecord.address}`);
   }
 
-  if (placeRecord.contact) {
+  if (placeRecord?.contact) {
     details.push(`Contact: ${placeRecord.contact}`);
   }
 
-  if (placeRecord.accessNotes) {
+  if (placeRecord?.accessNotes) {
     details.push(`Access notes: ${placeRecord.accessNotes}`);
   }
 
-  return details.length
-    ? `${activityPrompt}\nPlace details:\n${details.join('\n')}`
-    : activityPrompt;
+  if (details.length) {
+    sections.push(`Place details:\n${details.join('\n')}`);
+  }
+
+  return sections.join('\n\n');
 }
 
 /**
@@ -87,7 +150,8 @@ function buildGenerationPrompt(activityPrompt, placeRecord) {
 export async function createChecklistFromPrompt(pb, userId, activityPrompt, placeRecord = null) {
   const scenario = resolveChecklistScenario(activityPrompt);
   const normalizedPlaceRecord = normalizePlaceRecord(placeRecord);
-  const generationPrompt = buildGenerationPrompt(activityPrompt, normalizedPlaceRecord);
+  const userContext = await getUserContext(pb, userId);
+  const generationPrompt = buildGenerationPrompt(activityPrompt, normalizedPlaceRecord, userContext);
   const aiItems = await maybeGenerateAiChecklistItems(generationPrompt, scenario.checklist);
   const generatedItems = aiItems || scenario.checklist;
   const generationSource = aiItems ? 'ai' : 'mock_defaults';

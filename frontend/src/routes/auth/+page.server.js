@@ -111,7 +111,9 @@ export const actions = {
           passwordConfirm: form.data.confirmPassword,
           prompt_generation_count: 0,
           free_prompt_limit: FREE_PROMPT_LIMIT,
-          subscription_status: 'free'
+          subscription_status: 'free',
+          app_role: 'member',
+          partnership_status: 'none'
         });
       }
 

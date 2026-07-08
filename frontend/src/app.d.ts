@@ -10,6 +10,9 @@ declare global {
         promptGenerationCount: number;
         freePromptLimit: number;
         subscriptionStatus: string;
+        appRole: string;
+        partnershipStatus: string;
+        effectiveRole: string;
       } | null;
     }
     interface PageData {
@@ -27,6 +30,18 @@ declare global {
         remaining: number;
         requiresAccount: boolean;
       } | null;
+      recommendations?: Array<{
+        id: string;
+        name: string;
+        partnerName: string;
+        targetCategory: string;
+        description: string;
+        priceNote: string;
+        affiliateUrl: string;
+        commissionModel: string;
+        isActive: boolean;
+        priority: number;
+      }>;
     }
     // interface PageState {}
     // interface Platform {}

@@ -19,6 +19,9 @@ Early product flows should support:
 - save templates
 - view activity history
 - enforce free-tier prompt limits before premium upgrade
+- recommend partner products by activity category for logged-in members
+- track outbound partner clicks for attribution
+- provide admin role tools for partner catalog and user role updates
 
 ## API design rules
 

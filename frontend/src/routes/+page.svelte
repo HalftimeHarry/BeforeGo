@@ -22,6 +22,38 @@
     resetForm: false
   });
 
+  let profileForm = {
+    homeEnvironment: data.userProfile?.homeEnvironment || '',
+    climateNotes: data.userProfile?.climateNotes || '',
+    region: data.userProfile?.region || '',
+    terrainNotes: data.userProfile?.terrainNotes || '',
+    seasonalContext: data.userProfile?.seasonalContext || ''
+  };
+
+  let settingsForm = {
+    checklistDetail: data.userSettings?.checklistDetail || 'balanced',
+    packingStyle: data.userSettings?.packingStyle || 'balanced',
+    aiTone: data.userSettings?.aiTone || 'practical',
+    climateSensitivity: data.userSettings?.climateSensitivity || 'standard',
+    priorityNotes: data.userSettings?.priorityNotes || ''
+  };
+
+  const profileEnvironmentOptions = [
+    'desert',
+    'mountains',
+    'coast',
+    'forest',
+    'urban',
+    'suburban',
+    'rural',
+    'other'
+  ];
+
+  const detailLevelOptions = ['brief', 'balanced', 'thorough'];
+  const packingStyleOptions = ['minimal', 'balanced', 'thorough'];
+  const toneOptions = ['practical', 'friendly', 'upbeat', 'calm'];
+  const climateSensitivityOptions = ['standard', 'high', 'very high'];
+
   $: normalizedActivity = ($form.activity || '').trim().toLowerCase();
   $: activeScenario =
     checklistScenarios.find(
@@ -56,14 +88,116 @@
 
 {#if data.user}
   <main class="dashboard-home">
-    <section class="panel-card dashboard-hero">
-      <div>
-        <p class="label">Dashboard</p>
-        <h1>Welcome back, {displayName}.</h1>
-        <p class="sublede">
-          Build a new checklist fast, revisit what you already planned, and keep your next activity moving.
-        </p>
-      </div>
+    <section class="panel-card compose-hero" id="create">
+      <article class="compose-card">
+        <div class="card-header">
+          <div>
+            <img class="mobile-compose-logo" src="/beforego-logo.svg" alt="BeforeGo logo" />
+            <h1>What are you doing today?</h1>
+          </div>
+        </div>
+
+        <form method="POST" action="?/create" class="composer" use:enhance>
+          <label class="label" for="activity">Describe the activity</label>
+          <input
+            id="activity"
+            name="activity"
+            type="text"
+            bind:value={$form.activity}
+            placeholder="Camping, Disneyland, bus ride, beach day..."
+            autocomplete="off"
+          />
+
+          <label class="place-toggle" for="includePlaceRecord">
+            <input
+              id="includePlaceRecord"
+              name="includePlaceRecord"
+              type="checkbox"
+              bind:checked={$form.includePlaceRecord}
+            />
+            <span>Add place details for directions, contacts, and access notes</span>
+          </label>
+
+          {#if $form.includePlaceRecord}
+            <div class="place-grid">
+              <label for="placeAddress">
+                <span class="label">Address</span>
+                <input
+                  id="placeAddress"
+                  name="placeAddress"
+                  type="text"
+                  bind:value={$form.placeAddress}
+                  placeholder="123 Main St, Suite 201"
+                  autocomplete="street-address"
+                />
+              </label>
+
+              <label for="placeContact">
+                <span class="label">Contact</span>
+                <input
+                  id="placeContact"
+                  name="placeContact"
+                  type="text"
+                  bind:value={$form.placeContact}
+                  placeholder="Front desk 555-123-4567"
+                  autocomplete="off"
+                />
+              </label>
+
+              <label class="place-full" for="accessNotes">
+                <span class="label">Access notes</span>
+                <input
+                  id="accessNotes"
+                  name="accessNotes"
+                  type="text"
+                  bind:value={$form.accessNotes}
+                  placeholder="Gate code, parking instructions, door code"
+                  autocomplete="off"
+                />
+              </label>
+            </div>
+
+            {#if $errors.placeAddress?.[0]}
+              <p class="feedback error">{$errors.placeAddress[0]}</p>
+            {/if}
+
+            {#if $errors.placeContact?.[0]}
+              <p class="feedback error">{$errors.placeContact[0]}</p>
+            {/if}
+
+            {#if $errors.accessNotes?.[0]}
+              <p class="feedback error">{$errors.accessNotes[0]}</p>
+            {/if}
+          {/if}
+
+          {#if $errors.activity?.[0]}
+            <p class="feedback error">{$errors.activity[0]}</p>
+          {/if}
+
+          {#if $message}
+            <p class="feedback success">{$message}</p>
+          {/if}
+
+          <button type="submit" disabled={$submitting}>
+            {$submitting ? 'Building checklist...' : 'Generate checklist'}
+          </button>
+        </form>
+
+        <div class="examples">
+          <p class="label">Quick starts</p>
+          <div class="chips">
+            {#each examples as example}
+              <button
+                type="button"
+                class:selected={$form.activity === example}
+                on:click={() => chooseExample(example)}
+              >
+                {example}
+              </button>
+            {/each}
+          </div>
+        </div>
+      </article>
     </section>
 
     <section class="stats-grid">
@@ -82,191 +216,183 @@
       <article class="panel-card stat-card">
         <p class="label">Checklists created</p>
         <strong>{data.dashboard?.checklistCount ?? 0}</strong>
-        <span>Your most recent lists are ready to reopen below.</span>
+        <span>Generated checklists stay ready to reopen and edit.</span>
       </article>
     </section>
 
-    <section class="dashboard-grid">
-      <div class="dashboard-column">
-        <article class="panel-card compose-card" id="create">
-          <div class="card-header">
-            <div>
-              <p class="label">Create checklist</p>
-              <h2>What are you doing today?</h2>
-            </div>
-
-            <div class="icon-badge">
-              <img src="/favicon.svg" alt="BeforeGo check mark" />
-            </div>
+    <section class="metadata-grid">
+      <details class="panel-card metadata-card">
+        <summary class="metadata-summary">
+          <div>
+            <p class="label">User profile</p>
+            <h2>Where do you live?</h2>
           </div>
+          <span class="summary-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <path d="M9 5l7 7-7 7" />
+            </svg>
+          </span>
+        </summary>
 
-          <form method="POST" class="composer" use:enhance>
-            <label class="label" for="activity">Describe the activity</label>
-            <input
-              id="activity"
-              name="activity"
-              type="text"
-              bind:value={$form.activity}
-              placeholder="Camping, Disneyland, bus ride, beach day..."
-              autocomplete="off"
-            />
+        <div class="metadata-body">
+          {#if data.profileSaved}
+            <p class="feedback success">Profile saved.</p>
+          {/if}
 
-            <label class="place-toggle" for="includePlaceRecord">
-              <input
-                id="includePlaceRecord"
-                name="includePlaceRecord"
-                type="checkbox"
-                bind:checked={$form.includePlaceRecord}
-              />
-              <span>Add place details for directions, contacts, and access notes</span>
+          {#if data.profileSaveFailed}
+            <p class="feedback error">Profile settings are not available yet. Run the PocketBase migrations and try again.</p>
+          {/if}
+
+          <form method="POST" action="?/profile" class="metadata-form">
+            <label for="homeEnvironment">
+              <span class="label">Home environment</span>
+              <select id="homeEnvironment" name="homeEnvironment" bind:value={profileForm.homeEnvironment}>
+                <option value="">Choose one</option>
+                {#each profileEnvironmentOptions as option}
+                  <option value={option}>{option}</option>
+                {/each}
+              </select>
             </label>
 
-            {#if $form.includePlaceRecord}
-              <div class="place-grid">
-                <label for="placeAddress">
-                  <span class="label">Address</span>
-                  <input
-                    id="placeAddress"
-                    name="placeAddress"
-                    type="text"
-                    bind:value={$form.placeAddress}
-                    placeholder="123 Main St, Suite 201"
-                    autocomplete="street-address"
-                  />
-                </label>
+            <label for="region">
+              <span class="label">Region</span>
+              <input
+                id="region"
+                name="region"
+                type="text"
+                bind:value={profileForm.region}
+                placeholder="Southwest US, Alps, Pacific Northwest"
+              />
+            </label>
 
-                <label for="placeContact">
-                  <span class="label">Contact</span>
-                  <input
-                    id="placeContact"
-                    name="placeContact"
-                    type="text"
-                    bind:value={$form.placeContact}
-                    placeholder="Front desk 555-123-4567"
-                    autocomplete="off"
-                  />
-                </label>
+            <label for="climateNotes">
+              <span class="label">Climate notes</span>
+              <textarea
+                id="climateNotes"
+                name="climateNotes"
+                rows="3"
+                bind:value={profileForm.climateNotes}
+                placeholder="Dry heat, sudden storms, deep snow, high UV..."
+              ></textarea>
+            </label>
 
-                <label class="place-full" for="accessNotes">
-                  <span class="label">Access notes</span>
-                  <input
-                    id="accessNotes"
-                    name="accessNotes"
-                    type="text"
-                    bind:value={$form.accessNotes}
-                    placeholder="Gate code, parking instructions, door code"
-                    autocomplete="off"
-                  />
-                </label>
-              </div>
+            <label for="terrainNotes">
+              <span class="label">Terrain notes</span>
+              <textarea
+                id="terrainNotes"
+                name="terrainNotes"
+                rows="3"
+                bind:value={profileForm.terrainNotes}
+                placeholder="Mostly flat, steep hikes, loose sand, rocky roads..."
+              ></textarea>
+            </label>
 
-              {#if $errors.placeAddress?.[0]}
-                <p class="feedback error">{$errors.placeAddress[0]}</p>
-              {/if}
+            <label for="seasonalContext">
+              <span class="label">Seasonal context</span>
+              <input
+                id="seasonalContext"
+                name="seasonalContext"
+                type="text"
+                bind:value={profileForm.seasonalContext}
+                placeholder="Hot summer afternoons, winter wind, rainy season"
+              />
+            </label>
 
-              {#if $errors.placeContact?.[0]}
-                <p class="feedback error">{$errors.placeContact[0]}</p>
-              {/if}
-
-              {#if $errors.accessNotes?.[0]}
-                <p class="feedback error">{$errors.accessNotes[0]}</p>
-              {/if}
-            {/if}
-
-            {#if $errors.activity?.[0]}
-              <p class="feedback error">{$errors.activity[0]}</p>
-            {/if}
-
-            {#if $message}
-              <p class="feedback success">{$message}</p>
-            {/if}
-
-            <button type="submit" disabled={$submitting}>
-              {$submitting ? 'Building checklist...' : 'Generate checklist'}
-            </button>
+            <button type="submit">Save profile</button>
           </form>
+        </div>
+      </details>
 
-          <div class="examples">
-            <p class="label">Quick starts</p>
-            <div class="chips">
-              {#each examples as example}
-                <button
-                  type="button"
-                  class:selected={$form.activity === example}
-                  on:click={() => chooseExample(example)}
-                >
-                  {example}
-                </button>
-              {/each}
-            </div>
+      <details class="panel-card metadata-card">
+        <summary class="metadata-summary">
+          <div>
+            <p class="label">User settings</p>
+            <h2>How should the AI think?</h2>
           </div>
-        </article>
+          <span class="summary-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <path d="M9 5l7 7-7 7" />
+            </svg>
+          </span>
+        </summary>
 
-        <article class="panel-card workflow-card">
-          <p class="label">Preview</p>
-          <div class="workflow-grid">
-            <div class="workflow-stage">
-              <span class="step-tag">1</span>
-              <p class="step-title">Plan</p>
-              <p class="step-copy">{activeScenario.prompt}</p>
-            </div>
-
-            <div class="workflow-stage">
-              <span class="step-tag">2</span>
-              <p class="step-title">Checklist</p>
-              <p class="weather-chip">{activeScenario.weatherLabel}</p>
-              <ul>
-                {#each activeScenario.checklist.slice(0, 6) as item}
-                  <li>{item}</li>
-                {/each}
-              </ul>
-            </div>
-
-            <div class="workflow-stage accent-stage">
-              <span class="step-tag">3</span>
-              <p class="step-title">Memory</p>
-              <p class="step-copy">"{activeScenario.memory}"</p>
-            </div>
-          </div>
-        </article>
-      </div>
-
-      <aside class="dashboard-column" id="recent">
-        <article class="panel-card recent-card">
-          <p class="label">Recent checklists</p>
-          <h2>Jump back in fast.</h2>
-
-          {#if data.dashboard?.recentChecklists?.length}
-            <div class="recent-list">
-              {#each data.dashboard.recentChecklists as checklist}
-                <a class="recent-item" href={`/checklists/${checklist.id}`}>
-                  <div>
-                    <p class="recent-activity">{checklist.activityTitle}</p>
-                    <strong>{checklist.title}</strong>
-                    <span>{checklist.notes || 'Generated checklist ready to review.'}</span>
-                  </div>
-                  <span class="recent-status">{checklist.status}</span>
-                </a>
-              {/each}
-            </div>
-          {:else}
-            <div class="empty-state">
-              <img src="/favicon.svg" alt="BeforeGo check mark" />
-              <p>Your first saved checklist will show up here.</p>
-            </div>
+        <div class="metadata-body">
+          {#if data.settingsSaved}
+            <p class="feedback success">Settings saved.</p>
           {/if}
-        </article>
 
-        <article class="panel-card promise-card">
-          <p class="label">Product promise</p>
-          <h2>Never forget what matters.</h2>
-          <p class="preview-copy">
-            One short prompt becomes a realistic checklist for the day ahead,
-            with the practical items people actually forget when they are rushing
-            out the door.
-          </p>
-        </article>
-      </aside>
+          {#if data.settingsSaveFailed}
+            <p class="feedback error">AI settings are not available yet. Run the PocketBase migrations and try again.</p>
+          {/if}
+
+          <form method="POST" action="?/settings" class="metadata-form">
+            <label for="checklistDetail">
+              <span class="label">Checklist detail</span>
+              <select id="checklistDetail" name="checklistDetail" bind:value={settingsForm.checklistDetail}>
+                {#each detailLevelOptions as option}
+                  <option value={option}>{option}</option>
+                {/each}
+              </select>
+            </label>
+
+            <label for="packingStyle">
+              <span class="label">Packing style</span>
+              <select id="packingStyle" name="packingStyle" bind:value={settingsForm.packingStyle}>
+                {#each packingStyleOptions as option}
+                  <option value={option}>{option}</option>
+                {/each}
+              </select>
+            </label>
+
+            <label for="aiTone">
+              <span class="label">AI tone</span>
+              <select id="aiTone" name="aiTone" bind:value={settingsForm.aiTone}>
+                {#each toneOptions as option}
+                  <option value={option}>{option}</option>
+                {/each}
+              </select>
+            </label>
+
+            <label for="climateSensitivity">
+              <span class="label">Climate sensitivity</span>
+              <select
+                id="climateSensitivity"
+                name="climateSensitivity"
+                bind:value={settingsForm.climateSensitivity}
+              >
+                {#each climateSensitivityOptions as option}
+                  <option value={option}>{option}</option>
+                {/each}
+              </select>
+            </label>
+
+            <label for="priorityNotes">
+              <span class="label">Priority notes</span>
+              <textarea
+                id="priorityNotes"
+                name="priorityNotes"
+                rows="3"
+                bind:value={settingsForm.priorityNotes}
+                placeholder="Always include hydration, sun protection, traction, layers..."
+              ></textarea>
+            </label>
+
+            <button type="submit">Save settings</button>
+          </form>
+        </div>
+      </details>
+    </section>
+
+    <section class="dashboard-grid">
+      <article class="panel-card promise-card">
+        <p class="label">Product promise</p>
+        <h2>Never forget what matters.</h2>
+        <p class="preview-copy">
+          One short prompt becomes a realistic checklist for the day ahead,
+          with the practical items people actually forget when they are rushing
+          out the door.
+        </p>
+      </article>
     </section>
   </main>
 {:else}
@@ -295,7 +421,7 @@
             </p>
           </div>
 
-          <form method="POST" class="composer" use:enhance>
+          <form method="POST" action="?/create" class="composer" use:enhance>
             <label class="label label-row" for="activity">
               <span class="section-icon inline-icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24">
@@ -474,7 +600,7 @@
 
   .dashboard-grid {
     display: grid;
-    grid-template-columns: minmax(0, 1.2fr) minmax(320px, 0.8fr);
+    grid-template-columns: minmax(0, 1fr);
     gap: 22px;
     align-items: start;
   }
@@ -554,6 +680,16 @@
     color: rgba(244, 239, 228, 0.82);
   }
 
+  .compose-hero {
+    min-height: calc(100vh - 76px);
+    display: grid;
+    align-content: center;
+  }
+
+  .compose-hero .compose-card {
+    max-width: 880px;
+  }
+
   .dashboard-hero {
     background:
       linear-gradient(135deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.03)),
@@ -563,6 +699,12 @@
   .stats-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+  }
+
+  .metadata-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 18px;
   }
 
@@ -585,6 +727,110 @@
     align-items: start;
     justify-content: space-between;
     gap: 18px;
+  }
+
+  .mobile-compose-logo {
+    display: none;
+  }
+
+  .metadata-card {
+    display: grid;
+    gap: 18px;
+  }
+
+  .metadata-summary {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .metadata-summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .summary-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 999px;
+    display: grid;
+    place-items: center;
+    flex: 0 0 auto;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: #ffe3a3;
+    transition:
+      transform 0.2s ease,
+      background 0.2s ease,
+      border-color 0.2s ease;
+  }
+
+  .summary-icon svg {
+    width: 16px;
+    height: 16px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  details[open] .summary-icon {
+    transform: rotate(90deg);
+    background: rgba(255, 217, 151, 0.14);
+    border-color: rgba(255, 217, 151, 0.22);
+  }
+
+  .metadata-body {
+    display: grid;
+    gap: 16px;
+  }
+
+  .metadata-form {
+    display: grid;
+    gap: 14px;
+  }
+
+  .metadata-form label {
+    display: grid;
+    gap: 8px;
+  }
+
+  select,
+  textarea {
+    width: 100%;
+    padding: 16px 18px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 16px;
+    background: rgba(10, 22, 28, 0.95);
+    color: inherit;
+    font: inherit;
+  }
+
+  select {
+    color-scheme: dark;
+  }
+
+  select option {
+    background: #08141a;
+    color: #f4efe4;
+  }
+
+  textarea {
+    resize: vertical;
+    min-height: 92px;
+  }
+
+  select:focus,
+  textarea:focus {
+    outline: 2px solid rgba(255, 217, 151, 0.45);
+    outline-offset: 2px;
+  }
+
+  .metadata-form button {
+    width: fit-content;
   }
 
   .icon-badge {
@@ -991,9 +1237,17 @@
 
   @media (max-width: 960px) {
     .stats-grid,
+    .metadata-grid,
     .dashboard-grid,
     .content-grid {
       grid-template-columns: 1fr;
+    }
+
+    .mobile-compose-logo {
+      display: block;
+      width: min(220px, 48vw);
+      height: auto;
+      margin: -6px 0 8px;
     }
 
     .content-visual {
@@ -1013,6 +1267,13 @@
 
     h1 {
       font-size: 2.7rem;
+    }
+
+    .mobile-compose-logo {
+      display: block;
+      width: min(180px, 64vw);
+      height: auto;
+      margin: -6px 0 8px;
     }
 
     .page-footer {

@@ -9,7 +9,11 @@ import {
 import {
   isMissingCollectionContext,
   consumePromptGeneration,
-  getQuotaState
+  getQuotaState,
+  getUserProfile,
+  getUserSettings,
+  upsertUserProfile,
+  upsertUserSettings
 } from '$lib/server/pocketbase';
 import { createChecklistFromPrompt } from '$lib/server/checklist-generator';
 import { checklistScenarios } from '$lib/checklist-scenarios';
@@ -23,6 +27,26 @@ function createEmptyDashboard() {
     activityCount: 0,
     checklistCount: 0,
     recentChecklists: []
+  };
+}
+
+function createEmptyUserProfile() {
+  return {
+    homeEnvironment: '',
+    climateNotes: '',
+    region: '',
+    terrainNotes: '',
+    seasonalContext: ''
+  };
+}
+
+function createEmptyUserSettings() {
+  return {
+    checklistDetail: 'balanced',
+    packingStyle: 'balanced',
+    aiTone: 'practical',
+    climateSensitivity: 'standard',
+    priorityNotes: ''
   };
 }
 
@@ -42,14 +66,16 @@ const activitySchema = z.object({
   accessNotes: z.string().trim().max(240, 'Keep access notes under 240 characters.').default('')
 });
 
-export const load = async ({ locals, cookies }) => {
+export const load = async ({ locals, cookies, url }) => {
   const form = await superValidate(zod4(activitySchema));
 
   let dashboard = null;
+  let userProfile = createEmptyUserProfile();
+  let userSettings = createEmptyUserSettings();
 
   if (locals.user) {
     try {
-      const [activitiesResult, checklistsResult, recentChecklistsResult] =
+      const [activitiesResult, checklistsResult, recentChecklistsResult, profileResult, settingsResult] =
         await Promise.all([
           locals.pb.collection('activities').getList(1, 1, {
             filter: `user = "${locals.user.id}"`
@@ -60,7 +86,9 @@ export const load = async ({ locals, cookies }) => {
           locals.pb.collection('checklists').getList(1, 4, {
             filter: `user = "${locals.user.id}"`,
             expand: 'activity'
-          })
+          }),
+          getUserProfile(locals.pb, locals.user.id),
+          getUserSettings(locals.pb, locals.user.id)
         ]);
 
       dashboard = {
@@ -76,6 +104,8 @@ export const load = async ({ locals, cookies }) => {
           created: checklist.created
         }))
       };
+      userProfile = profileResult || createEmptyUserProfile();
+      userSettings = settingsResult || createEmptyUserSettings();
     } catch (error) {
       if (!isMissingCollectionContext(error)) {
         throw error;
@@ -88,14 +118,20 @@ export const load = async ({ locals, cookies }) => {
   return {
     dashboard,
     form,
+    profileSaveFailed: url.searchParams.get('profileSaveFailed') === '1',
+    profileSaved: url.searchParams.get('profileSaved') === '1',
     quota: locals.user ? getQuotaState(locals.user) : null,
     guestQuota: locals.user ? null : getGuestQuotaState(cookies),
+    settingsSaveFailed: url.searchParams.get('settingsSaveFailed') === '1',
+    settingsSaved: url.searchParams.get('settingsSaved') === '1',
+    userProfile,
+    userSettings,
     user: locals.user
   };
 };
 
 export const actions = {
-  default: async ({ request, locals, cookies }) => {
+  create: async ({ request, locals, cookies }) => {
     const form = await superValidate(request, zod4(activitySchema));
 
     if (!form.valid) {
@@ -192,5 +228,57 @@ export const actions = {
     }
 
     throw redirect(303, `/checklists/${checklist.id}`);
+  },
+
+  profile: async ({ request, locals }) => {
+    if (!locals.user) {
+      throw redirect(303, '/auth');
+    }
+
+    const formData = await request.formData();
+
+    try {
+      await upsertUserProfile(locals.pb, locals.user.id, {
+        homeEnvironment: String(formData.get('homeEnvironment') || ''),
+        climateNotes: String(formData.get('climateNotes') || ''),
+        region: String(formData.get('region') || ''),
+        terrainNotes: String(formData.get('terrainNotes') || ''),
+        seasonalContext: String(formData.get('seasonalContext') || '')
+      });
+
+      throw redirect(303, '/?profileSaved=1');
+    } catch (error) {
+      if (error?.status === 303) {
+        throw error;
+      }
+
+      throw redirect(303, '/?profileSaveFailed=1');
+    }
+  },
+
+  settings: async ({ request, locals }) => {
+    if (!locals.user) {
+      throw redirect(303, '/auth');
+    }
+
+    const formData = await request.formData();
+
+    try {
+      await upsertUserSettings(locals.pb, locals.user.id, {
+        checklistDetail: String(formData.get('checklistDetail') || ''),
+        packingStyle: String(formData.get('packingStyle') || ''),
+        aiTone: String(formData.get('aiTone') || ''),
+        climateSensitivity: String(formData.get('climateSensitivity') || ''),
+        priorityNotes: String(formData.get('priorityNotes') || '')
+      });
+
+      throw redirect(303, '/?settingsSaved=1');
+    } catch (error) {
+      if (error?.status === 303) {
+        throw error;
+      }
+
+      throw redirect(303, '/?settingsSaveFailed=1');
+    }
   }
 };

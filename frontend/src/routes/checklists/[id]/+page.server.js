@@ -1,4 +1,5 @@
 import { error, redirect } from '@sveltejs/kit';
+import { isMissingCollectionContext, listRecommendedProducts } from '$lib/server/pocketbase';
 
 export const load = async ({ locals, params }) => {
   if (!locals.user) {
@@ -6,6 +7,9 @@ export const load = async ({ locals, params }) => {
   }
 
   let checklist;
+  let activity;
+  let items;
+  let recommendations = [];
 
   try {
     checklist = await locals.pb.collection('checklists').getOne(params.id);
@@ -13,11 +17,23 @@ export const load = async ({ locals, params }) => {
     throw error(404, 'Checklist not found.');
   }
 
-  const activity = await locals.pb.collection('activities').getOne(checklist.activity);
-  const items = await locals.pb.collection('checklist_items').getFullList({
-    filter: `checklist = "${checklist.id}"`,
-    sort: '+sort_order'
-  });
+  try {
+    activity = await locals.pb.collection('activities').getOne(checklist.activity);
+    items = await locals.pb.collection('checklist_items').getFullList({
+      filter: `checklist = "${checklist.id}"`,
+      sort: '+sort_order'
+    });
+  } catch {
+    throw error(404, 'Checklist not found.');
+  }
+
+  try {
+    recommendations = await listRecommendedProducts(locals.pb, activity.category, 4);
+  } catch (recommendationError) {
+    if (!isMissingCollectionContext(recommendationError)) {
+      throw recommendationError;
+    }
+  }
 
   return {
     checklist: {
@@ -38,6 +54,7 @@ export const load = async ({ locals, params }) => {
       label: item.label,
       checked: Boolean(item.is_checked),
       notes: item.notes || ''
-    }))
+    })),
+    recommendations
   };
 };

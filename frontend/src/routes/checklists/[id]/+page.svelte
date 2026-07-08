@@ -1,5 +1,56 @@
 <script>
   export let data;
+
+  let copyState = 'Copy checklist text';
+
+  const itemIcon = 'M7 12l3 3 7-7';
+  const copyIcon = 'M9 9V6a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-3';
+  const arrowIcon = 'M5 12h12M13 6l6 6-6 6';
+
+  function buildChecklistCopy() {
+    const lines = [
+      `# ${data.activity.title}`,
+      data.activity.summary || 'Starter checklist ready to review and edit.',
+      '',
+      `Status: ${data.checklist.status}`,
+      `Items: ${data.items.length}`
+    ];
+
+    if (data.activity.locationLabel) {
+      lines.push(`Place details: ${data.activity.locationLabel}`);
+    }
+
+    lines.push('', 'Checklist');
+
+    for (const item of data.items) {
+      lines.push(`- ${item.label}`);
+
+      if (item.notes) {
+        lines.push(`  ${item.notes}`);
+      }
+    }
+
+    lines.push('', 'Powered by BeforeGo');
+
+    return lines.join('\n');
+  }
+
+  async function copyChecklistText() {
+    const text = buildChecklistCopy();
+
+    try {
+      await navigator.clipboard.writeText(text);
+      copyState = 'Copied';
+      window.setTimeout(() => {
+        copyState = 'Copy checklist text';
+      }, 1800);
+    } catch {
+      copyState = 'Copy failed';
+      window.setTimeout(() => {
+        copyState = 'Copy checklist text';
+      }, 1800);
+    }
+  }
 </script>
 
 <svelte:head>
@@ -13,7 +64,14 @@
 <main class="checklist-shell">
   <section class="checklist-panel">
     <p class="eyebrow">Generated checklist</p>
-    <h1>{data.activity.title}</h1>
+    <h1>
+      <span class="title-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24">
+          <path d="M12 3.5 14.2 8l4.8.7-3.5 3.4.8 4.9-4.3-2.3-4.3 2.3.8-4.9L5 8.7 9.8 8Z" />
+        </svg>
+      </span>
+      <span>{data.activity.title}</span>
+    </h1>
     <p class="lede">
       {data.activity.summary || 'Starter checklist ready to review and edit.'}
     </p>
@@ -29,24 +87,84 @@
     </div>
 
     <div class="list-card">
-      <ul>
-        {#each data.items as item}
-          <li>
-            <label>
-              <input type="checkbox" checked={item.checked} disabled />
-              <span>{item.label}</span>
-            </label>
-            {#if item.notes}
-              <p>{item.notes}</p>
-            {/if}
-          </li>
-        {/each}
-      </ul>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Done</th>
+            <th scope="col">Checklist item</th>
+            <th scope="col">Notes</th>
+          </tr>
+        </thead>
+        <tbody>
+          {#each data.items as item, index}
+            <tr class:checked={item.checked}>
+              <td class="status-cell">
+                <span class="row-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24">
+                    <path d={itemIcon} />
+                  </svg>
+                </span>
+              </td>
+              <td>
+                <label>
+                  <input type="checkbox" checked={item.checked} disabled />
+                  <span>{index + 1}. {item.label}</span>
+                </label>
+              </td>
+              <td>{item.notes || 'Ready to pack'}</td>
+            </tr>
+          {/each}
+        </tbody>
+      </table>
     </div>
 
     <div class="actions-row">
-      <a href="/">Generate another checklist</a>
+      <button type="button" class="copy-button" on:click={copyChecklistText}>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d={copyIcon} />
+        </svg>
+        <span>{copyState}</span>
+      </button>
+      <a href="/">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d={arrowIcon} />
+        </svg>
+        <span>Generate another checklist</span>
+      </a>
     </div>
+
+    {#if data.recommendations?.length}
+      <section class="recommendation-section" aria-label="Partner recommendations">
+        <div class="recommendation-header">
+          <p class="eyebrow">Recommended products</p>
+          <p>Partner picks for this checklist category.</p>
+        </div>
+
+        <div class="recommendation-grid">
+          {#each data.recommendations as product}
+            <article class="recommendation-card">
+              <div>
+                <p class="partner-name">{product.partnerName}</p>
+                <h3>{product.name}</h3>
+                <p class="recommendation-copy">{product.description}</p>
+              </div>
+
+              <div class="recommendation-meta">
+                {#if product.priceNote}
+                  <span class="meta-pill">{product.priceNote}</span>
+                {/if}
+
+                <a
+                  href={`/partners/click/${product.id}?category=${encodeURIComponent(data.activity.category || 'custom')}`}
+                >
+                  View partner offer
+                </a>
+              </div>
+            </article>
+          {/each}
+        </div>
+      </section>
+    {/if}
   </section>
 </main>
 
@@ -80,10 +198,42 @@
     margin: 14px 0 0;
     font-size: clamp(2.4rem, 6vw, 4.2rem);
     line-height: 0.95;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .title-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+    display: inline-grid;
+    place-items: center;
+    background: rgba(255, 217, 151, 0.12);
+    border: 1px solid rgba(255, 217, 151, 0.18);
+    color: #ffe3a3;
+    flex: 0 0 auto;
+  }
+
+  .title-icon svg,
+  .row-icon svg,
+  .actions-row svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.25;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .title-icon svg {
+    width: 20px;
+    height: 20px;
   }
 
   .lede {
-    margin: 16px 0 0;
+    .list-card {
     color: rgba(244, 239, 228, 0.84);
   }
 
@@ -91,45 +241,73 @@
     margin: 10px 0 0;
     color: rgba(255, 238, 201, 0.9);
   }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
 
-  .meta-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    margin-top: 22px;
-  }
+    thead th {
+      text-align: left;
+      padding: 0 14px 12px;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: rgba(255, 227, 163, 0.72);
+    }
 
-  .meta-pill {
-    padding: 8px 12px;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.08);
-    color: #ffe3a3;
-    font-size: 0.9rem;
-    font-weight: 700;
-    text-transform: capitalize;
-  }
+    tbody tr {
+      background: rgba(255, 255, 255, 0.02);
+    }
 
-  .list-card {
-    margin-top: 24px;
-    padding: 20px;
-    border-radius: 22px;
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-  }
+    tbody tr:nth-child(even) {
+      background: rgba(255, 255, 255, 0.06);
+    }
 
-  ul {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: grid;
-    gap: 14px;
-  }
+    tbody tr.checked {
+      background: rgba(242, 178, 79, 0.08);
+    }
 
-  li {
-    padding-bottom: 14px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-  }
+    td {
+      padding: 14px;
+      vertical-align: top;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      color: rgba(244, 239, 228, 0.92);
+    }
 
+    .status-cell {
+      width: 56px;
+      padding-right: 0;
+    }
+
+    .row-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 10px;
+      display: inline-grid;
+      place-items: center;
+      background: rgba(255, 217, 151, 0.1);
+      border: 1px solid rgba(255, 217, 151, 0.16);
+      color: #ffe3a3;
+    }
+
+    label {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 1rem;
+      font-weight: 600;
+    }
+
+    input[type='checkbox'] {
+      width: 18px;
+      height: 18px;
+      accent-color: #f2b24f;
+      flex: 0 0 auto;
+    }
+
+    tbody td:nth-child(3) {
+      color: rgba(244, 239, 228, 0.72);
+    }
   li:last-child {
     border-bottom: 0;
     padding-bottom: 0;
@@ -156,17 +334,116 @@
 
   .actions-row {
     margin-top: 24px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
   }
 
   .actions-row a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    padding: 0 18px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.07);
     color: #ffe3a3;
     text-decoration: none;
     font-weight: 700;
+    gap: 10px;
+  }
+
+  .copy-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 48px;
+    padding: 0 18px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 217, 151, 0.2);
+    background: rgba(255, 217, 151, 0.1);
+    color: #ffe3a3;
+    font: inherit;
+    font-weight: 700;
+  }
+
+  .copy-button:hover,
+  .actions-row a:hover {
+    background: rgba(255, 217, 151, 0.16);
+  }
+
+  .recommendation-section {
+    margin-top: 28px;
+    display: grid;
+    gap: 14px;
+  }
+
+  .recommendation-header p {
+    margin: 8px 0 0;
+    color: rgba(244, 239, 228, 0.7);
+  }
+
+  .recommendation-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .recommendation-card {
+    padding: 16px;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    display: grid;
+    gap: 12px;
+  }
+
+  .partner-name {
+    margin: 0;
+    text-transform: uppercase;
+    letter-spacing: 0.11em;
+    font-size: 0.72rem;
+    color: rgba(255, 227, 163, 0.76);
+  }
+
+  h3 {
+    margin: 8px 0 0;
+    font-size: 1.14rem;
+  }
+
+  .recommendation-copy {
+    margin: 10px 0 0;
+    color: rgba(244, 239, 228, 0.8);
+  }
+
+  .recommendation-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .recommendation-meta a {
+    min-height: 38px;
+    padding: 0 14px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    font-weight: 700;
+    color: #10212d;
+    background: linear-gradient(135deg, #f2b24f, #ffdb96);
   }
 
   @media (max-width: 640px) {
     .checklist-panel {
       padding: 30px 22px;
+    }
+
+    .recommendation-grid {
+      grid-template-columns: 1fr;
     }
   }
 </style>

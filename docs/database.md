@@ -9,22 +9,36 @@ This keeps the product flexible for travel and non-travel use cases.
 ## Initial collections
 
 - `users`
+- `user_profile`
+- `user_settings`
 - `activities`
 - `activity_templates`
 - `checklists`
 - `checklist_items`
 - `forgotten_items`
 - `prompt_generations`
+- `partner_products`
+- `partner_clicks`
 
 ## Collection intent
 
 ### users
 
 - Authentication identity
-- Profile preferences
 - Ownership of user-generated data
 - Initial fields: email and password system fields, plus `name` and `preferences_json`
 - Monetization fields: `prompt_generation_count`, `free_prompt_limit`, `subscription_status`, `billing_customer_id`
+- Access-control fields: `app_role`, `partnership_status`
+
+### user_profile
+
+- One record per user for stable context the AI should consider
+- Initial fields: `user`, `home_environment`, `climate_notes`, `region`, `terrain_notes`, `seasonal_context`
+
+### user_settings
+
+- One record per user for preference knobs that shape checklist generation
+- Initial fields: `user`, `checklist_detail`, `packing_style`, `ai_tone`, `climate_sensitivity`, `priority_notes`
 
 ### activities
 
@@ -62,11 +76,22 @@ This keeps the product flexible for travel and non-travel use cases.
 - Metered checklist-generation events for free-tier enforcement and future analytics
 - Initial fields: `user`, `activity_prompt`, `source`
 
+### partner_products
+
+- Admin-managed affiliate catalog that powers recommendation cards on checklist pages
+- Initial fields: `name`, `partner_name`, `target_category`, `description`, `price_note`, `affiliate_url`, `commission_model`, `is_active`, `priority`, `created_by`
+
+### partner_clicks
+
+- Attribution events for outbound partner clicks
+- Initial fields: `user`, `product`, `activity_category`, `placement`
+
 ## Data modeling rules
 
 - Start normalized enough to avoid duplication, but do not over-model.
 - Prefer explicit fields over opaque JSON blobs for important product data.
 - Add relations only when they reflect real product behavior.
+- Split durable profile context from mutable generation preferences when the AI should use both.
 - Keep audit fields consistent across collections.
 
 ## Baseline fields to standardize
