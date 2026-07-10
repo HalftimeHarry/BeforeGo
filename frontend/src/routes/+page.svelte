@@ -1075,37 +1075,272 @@
 
   }
 
-  @media (max-width: 640px) {
-    .dashboard-home {
-      padding: 18px;
+  @media (max-width: 768px) {
+    .panel {
+      padding: 28px 20px;
     }
 
-    .panel,
-    .panel-card {
-      padding: 24px 20px;
-    }
-
-    h1 {
-      font-size: 2.7rem;
-    }
-
-    .mobile-compose-logo {
-      display: block;
-      width: min(180px, 64vw);
-      height: auto;
-      margin: -6px 0 8px;
+    .shell {
+      padding: 16px;
     }
 
     .page-footer {
       grid-template-columns: 1fr;
+      gap: 20px 14px;
+      margin-top: 24px;
     }
 
     .footer-links {
       justify-content: flex-start;
     }
 
+    .diagram-arrow {
+      display: none;
+    }
+
+    .guest-note {
+      max-width: 100%;
+      margin: 12px 0 0;
+    }
+
+    .access-card {
+      margin-top: 14px;
+    }
+
+    h1 {
+      font-size: 2rem;
+    }
+
+    .chips {
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .chips button {
+      padding: 10px 12px;
+      font-size: 0.85rem;
+    }
+
+    .chips button span {
+      display: none;
+    }
+
+    .chips button svg {
+      width: 18px;
+      height: 18px;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .dashboard-home {
+      padding: 14px;
+      gap: 16px;
+    }
+
+    .panel,
+    .panel-card {
+      padding: 20px 16px;
+      border-radius: 20px;
+    }
+
+    .shell {
+      padding: 12px;
+    }
+
+    h1 {
+      font-size: 1.6rem;
+      margin: 0;
+    }
+
+    .sublede {
+      font-size: 0.9rem;
+      margin: 4px 0 12px;
+    }
+
+    .mobile-compose-logo {
+      display: block;
+      width: min(140px, 50vw);
+      height: auto;
+      margin: -4px 0 6px;
+    }
+
+    .composer {
+      margin-top: 20px;
+      gap: 10px;
+    }
+
+    input {
+      padding: 14px 16px;
+      font-size: 0.95rem;
+    }
+
+    button {
+      padding: 12px 16px;
+      font-size: 0.9rem;
+    }
+
+    .label {
+      font-size: 0.85rem;
+    }
+
     .place-grid {
       grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    .examples {
+      margin-top: 18px;
+    }
+
+    .chips {
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .chips button {
+      padding: 8px 10px;
+      font-size: 0.75rem;
+    }
+
+    .chips button span {
+      display: none;
+    }
+
+    .diagram-card {
+      padding: 14px 16px;
+      gap: 12px;
+    }
+
+    .diagram-step {
+      padding: 14px;
+    }
+
+    .step-title {
+      margin: 10px 0 4px;
+      font-size: 0.9rem;
+    }
+
+    .step-copy {
+      font-size: 0.85rem;
+    }
+
+    .weather-chip {
+      font-size: 0.75rem;
+      padding: 6px 10px;
+      margin: 0 0 10px;
+    }
+
+    .step-tag {
+      width: 24px;
+      height: 24px;
+      font-size: 0.7rem;
+    }
+
+    ul {
+      padding-left: 18px;
+      gap: 6px;
+      font-size: 0.85rem;
+    }
+
+    .guest-note {
+      margin: 10px 0 0;
+      gap: 10px;
+      font-size: 0.85rem;
+    }
+
+    .note-icon {
+      width: 28px;
+      height: 28px;
+      flex-shrink: 0;
+    }
+
+    .access-card {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 16px;
+    }
+
+    .access-title {
+      font-size: 0.85rem;
+      margin: 0;
+    }
+
+    .access-copy {
+      margin: 6px 0 0;
+      font-size: 0.8rem;
+    }
+
+    .page-footer {
+      grid-template-columns: 1fr;
+      gap: 16px 12px;
+      margin-top: 16px;
+      padding-top: 16px;
+    }
+
+    .footer-main {
+      gap: 12px;
+    }
+
+    .footer-brand {
+      gap: 10px;
+    }
+
+    .footer-mark {
+      width: 32px;
+      height: 32px;
+    }
+
+    .footer-title {
+      font-size: 0.9rem;
+    }
+
+    .footer-copy {
+      font-size: 0.8rem;
+      margin: 4px 0 0;
+    }
+
+    .footer-promise {
+      max-width: 100%;
+    }
+
+    .preview-title {
+      font-size: 0.95rem;
+      margin: 0 0 4px;
+    }
+
+    .preview-copy {
+      font-size: 0.8rem;
+    }
+
+    .recent-item {
+      gap: 12px;
+      padding: 12px;
+      border-radius: 16px;
+    }
+
+    .recent-item-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+    }
+
+    .recent-item strong {
+      font-size: 0.9rem;
+      margin: 4px 0 4px;
+    }
+
+    .recent-activity,
+    .recent-item span {
+      font-size: 0.75rem;
+    }
+
+    .recent-status {
+      padding: 6px 8px;
+      font-size: 0.7rem;
+    }
+
+    .place-toggle {
+      font-size: 0.85rem;
     }
   }
 </style>
