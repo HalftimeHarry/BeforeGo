@@ -1,7 +1,7 @@
 FROM ghcr.io/muchobien/pocketbase:latest
 
-COPY pb_hooks/ /pb_hooks/
-COPY pb_migrations/ /pb_migrations/
+COPY backend/pb_hooks/ /pb_hooks/
+COPY backend/pb_migrations/ /pb_migrations/
 
 EXPOSE 8080
 
