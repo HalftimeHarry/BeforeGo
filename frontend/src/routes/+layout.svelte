@@ -507,7 +507,7 @@
     border-radius: 7px;
     color: #f4efe4;
     text-decoration: none;
-    background: rgba(255, 255, 255, 0.06);
+    background: #1d6fa4;
     border: 1px solid rgba(255, 255, 255, 0.14);
     box-shadow: none;
     font-weight: 600;
@@ -517,7 +517,7 @@
   }
 
   .sidebar-link:hover {
-    background: rgba(255, 255, 255, 0.1);
+    background: #1a5f8c;
     border-color: rgba(255, 255, 255, 0.22);
   }
 
