@@ -1,5 +1,35 @@
 <script>
+  import { onMount } from 'svelte';
+  import { checklistScenarios } from '$lib/checklist-scenarios';
+
   export let data;
+
+  const LIST_OPEN_STORAGE_KEY = 'beforego_guest_preview_list_open';
+  const examples = checklistScenarios.map((scenario) => scenario.label).slice(0, 8);
+  let isListOpen = true;
+  let hasLoadedListPreference = false;
+  let activityInput = data.activity;
+
+  onMount(() => {
+    const storedValue = window.localStorage.getItem(LIST_OPEN_STORAGE_KEY);
+
+    if (storedValue === '0') {
+      isListOpen = false;
+    } else if (storedValue === '1') {
+      isListOpen = true;
+    }
+
+    hasLoadedListPreference = true;
+  });
+
+  $: if (hasLoadedListPreference) {
+    window.localStorage.setItem(LIST_OPEN_STORAGE_KEY, isListOpen ? '1' : '0');
+  }
+
+  /** @param {string} example */
+  function chooseExample(example) {
+    activityInput = example;
+  }
 </script>
 
 <svelte:head>
@@ -10,19 +40,50 @@
   />
 </svelte:head>
 
-<main class="checklist-shell">
+<main class="checklist-shell" class:list-collapsed={!isListOpen}>
   <section class="checklist-panel preview-panel">
+    <div class="compose-top">
+      <h2>What are you doing today?</h2>
+
+      <form method="POST" action="/?/create" class="inline-activity-form">
+        <label for="previewActivity">Describe the activity</label>
+        <div class="inline-activity-controls">
+          <input
+            id="previewActivity"
+            name="activity"
+            type="text"
+            bind:value={activityInput}
+            autocomplete="off"
+            placeholder="Camping, Disneyland, bus ride..."
+            required
+          />
+          <button type="submit">Continue</button>
+        </div>
+      </form>
+
+      <div class="examples">
+        <div class="chips">
+          {#each examples as example}
+            <button
+              type="button"
+              class:selected={activityInput === example}
+              on:click={() => chooseExample(example)}
+            >
+              {example}
+            </button>
+          {/each}
+        </div>
+      </div>
+    </div>
+
     <p class="eyebrow">Guest preview</p>
-    <h1>{data.activity}</h1>
-    <p class="lede">
-      {data.scenario.weatherLabel || 'Generic checklist preview ready to review.'}
-    </p>
+    <p class="lede">Only your latest guest preview is shown.</p>
 
     <div class="preview-banner">
       <p>
-        This is a generic preview and is not saved yet.
+        This generic preview is not saved.
         {#if data.guestQuota.remaining > 0}
-          You have {data.guestQuota.remaining} guest preview{data.guestQuota.remaining === 1 ? '' : 's'} left.
+          You have {data.guestQuota.remaining} of {data.guestQuota.limit} guest previews left.
         {:else}
           Create an account to keep going.
         {/if}
@@ -33,10 +94,15 @@
     <div class="meta-row">
       <span class="meta-pill">{data.scenario.category || 'custom activity'}</span>
       <span class="meta-pill">{data.scenario.checklist.length} items</span>
-      <span class="meta-pill">generic preview</span>
     </div>
 
-    <div class="list-card">
+    <details class="list-card" bind:open={isListOpen}>
+      <summary class="list-summary">
+        <span>{data.activity} preview</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M6 9l6 6 6-6" />
+        </svg>
+      </summary>
       <ul>
         {#each data.scenario.checklist as item}
           <li>
@@ -47,10 +113,10 @@
           </li>
         {/each}
       </ul>
-    </div>
+    </details>
 
     <div class="actions-row">
-      <a href="/">Try another activity</a>
+      <a href="/">Back to home</a>
     </div>
   </section>
 </main>
@@ -61,6 +127,11 @@
     display: grid;
     place-items: center;
     padding: 24px;
+  }
+
+  .checklist-shell.list-collapsed {
+    place-items: start center;
+    padding-top: 12px;
   }
 
   .checklist-panel {
@@ -87,15 +158,8 @@
     color: rgba(255, 217, 151, 0.86);
   }
 
-  h1 {
-    margin: 14px 0 0;
-    font-size: clamp(2.4rem, 6vw, 4.2rem);
-    line-height: 0.95;
-    text-transform: capitalize;
-  }
-
   .lede {
-    margin: 16px 0 0;
+    margin: 14px 0 0;
     color: rgba(244, 239, 228, 0.84);
   }
 
@@ -124,6 +188,90 @@
     font-weight: 700;
   }
 
+  .compose-top {
+    display: grid;
+    gap: 14px;
+    margin-bottom: 24px;
+  }
+
+  .actions-row {
+    margin-top: 16px;
+    display: grid;
+    gap: 14px;
+  }
+
+  .compose-top h2 {
+    margin: 0;
+    font-size: clamp(1.4rem, 4vw, 2rem);
+    color: rgba(255, 240, 210, 0.95);
+  }
+
+  .inline-activity-form {
+    display: grid;
+    gap: 10px;
+  }
+
+  .inline-activity-form label {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: rgba(255, 239, 203, 0.9);
+  }
+
+  .inline-activity-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .inline-activity-controls input {
+    flex: 1 1 260px;
+    min-width: 0;
+    padding: 12px 14px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: rgba(255, 255, 255, 0.07);
+    color: inherit;
+  }
+
+  .inline-activity-controls button {
+    padding: 12px 16px;
+    border: 0;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #3fbe6d, #97e6a1);
+    color: #0f2a1a;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .examples {
+    margin-top: 2px;
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .chips button {
+    padding: 10px 14px;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    background: rgba(255, 255, 255, 0.08);
+    color: #f4efe4;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    max-width: 220px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .chips button.selected {
+    border-color: rgba(151, 230, 161, 0.55);
+    background: rgba(151, 230, 161, 0.2);
+  }
+
   .meta-row {
     display: flex;
     flex-wrap: wrap;
@@ -147,6 +295,40 @@
     border-radius: 22px;
     background: rgba(255, 255, 255, 0.05);
     border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .list-summary {
+    cursor: pointer;
+    font-size: clamp(1.8rem, 5vw, 3.2rem);
+    font-weight: 800;
+    line-height: 1;
+    text-transform: capitalize;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    color: rgba(255, 228, 171, 0.95);
+    margin-bottom: 12px;
+    list-style: none;
+  }
+
+  .list-summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .list-summary svg {
+    width: 22px;
+    height: 22px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: transform 160ms ease;
+  }
+
+  .list-card[open] .list-summary svg {
+    transform: rotate(180deg);
   }
 
   ul {
@@ -179,10 +361,6 @@
     width: 18px;
     height: 18px;
     accent-color: #f2b24f;
-  }
-
-  .actions-row {
-    margin-top: 24px;
   }
 
   @media (max-width: 640px) {

@@ -416,15 +416,15 @@
         <details class="guest-toggle">
           <summary class="guest-toggle-summary">
             Guest preview details
-            <span>{data.guestQuota?.remaining ?? 0} left</span>
+            <span>{data.guestQuota?.remaining ?? 0} of {data.guestQuota?.limit ?? 3} left</span>
           </summary>
 
           <div class="guest-toggle-body">
             <a class="secondary link-button" href="/pricing">Pricing</a>
 
             <div class="quota-pill guest-pill">
-              <span>{data.guestQuota?.remaining ?? 0} guest previews left</span>
-              <strong>Create an account after 3 previews</strong>
+              <span>{data.guestQuota?.remaining ?? 0} of {data.guestQuota?.limit ?? 3} guest previews left</span>
+              <strong>Only your latest guest preview is shown.</strong>
             </div>
 
             <a class="secondary link-button" href="/auth">Sign in or create account</a>
