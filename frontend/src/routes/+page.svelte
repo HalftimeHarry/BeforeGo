@@ -322,17 +322,6 @@
           </div>
           <p class="sublede">Everything you need. Before you go.</p>
 
-          <div class="guest-note">
-            <span class="section-icon note-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24">
-                <path d="M12 3 4.5 6v5.4c0 4.4 3.1 8.4 7.5 9.6 4.4-1.2 7.5-5.2 7.5-9.6V6Zm0 4 3.8 1.5v2.9c0 2.9-1.9 5.6-4.8 6.6-2.9-1-4.8-3.7-4.8-6.6V8.5Z" />
-              </svg>
-            </span>
-            <p>
-              Guests can preview generic checklists 3 times. After that, create an account to keep going and unlock 10 custom checklist generations.
-            </p>
-          </div>
-
           <form method="POST" action="?/create" class="composer" use:enhance>
             <label class="label label-row" for="activity">
               <span class="section-icon inline-icon" aria-hidden="true">
@@ -382,21 +371,6 @@
                 </button>
               {/each}
             </div>
-
-            <div class="access-card">
-              <p class="access-title label-row">
-                <span class="section-icon inline-icon" aria-hidden="true">
-                  <svg viewBox="0 0 24 24">
-                    <path d="M12 4a6 6 0 0 1 6 6v2h1a1 1 0 0 1 1 1v5.5A2.5 2.5 0 0 1 17.5 21h-11A2.5 2.5 0 0 1 4 18.5V13a1 1 0 0 1 1-1h1v-2a6 6 0 0 1 6-6Zm-4 8h8v-2a4 4 0 0 0-8 0Zm4 3a1.5 1.5 0 0 0-.7 2.8v1.2h1.4v-1.2A1.5 1.5 0 0 0 12 15Z" />
-                  </svg>
-                </span>
-                <span>How access works</span>
-              </p>
-              <p class="access-copy">
-                Anonymous visitors get 3 tries using the example activities above.
-                After that, create an account to unlock 10 free checklist generations for your own custom activities.
-              </p>
-            </div>
           </div>
         </div>
 
@@ -434,28 +408,14 @@
       </div>
 
       <footer class="page-footer">
-        <div class="footer-main">
-          <div class="footer-brand">
-            <img src="/favicon.svg" alt="BeforeGo check mark" class="footer-mark" />
-            <div>
-              <p class="footer-title">BeforeGo</p>
-              <p class="footer-copy">Leave prepared. Every time.</p>
-            </div>
-          </div>
-
-          <div class="footer-promise">
-            <p class="label">Product promise</p>
-            <p class="preview-title">Never forget what matters.</p>
-            <p class="preview-copy">
-              One short plan becomes a realistic checklist for the day ahead,
-              with the practical items people actually forget when they're rushing
-              out the door.
-            </p>
-          </div>
+        <div class="footer-info">
+          <p class="footer-quota">3 guest previews left</p>
+          <p class="footer-note">Create an account after 3 previews</p>
         </div>
 
         <div class="footer-links">
-          <a href="/auth">Create account</a>
+          <a href="/pricing">Pricing</a>
+          <a href="/auth" class="auth-button">Sign in or create account</a>
         </div>
       </footer>
     </section>
@@ -998,12 +958,30 @@
 
   .page-footer {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: start;
-    gap: 20px 28px;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 24px;
     margin-top: 36px;
     padding-top: 24px;
     border-top: 1px solid rgba(255, 255, 255, 0.12);
+  }
+
+  .footer-info {
+    display: grid;
+    gap: 6px;
+  }
+
+  .footer-quota {
+    margin: 0;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #ffe3a3;
+  }
+
+  .footer-note {
+    margin: 0;
+    font-size: 0.85rem;
+    color: rgba(244, 239, 228, 0.72);
   }
 
   .footer-main {
@@ -1045,7 +1023,7 @@
     display: flex;
     gap: 14px;
     flex-wrap: wrap;
-    align-items: flex-start;
+    align-items: center;
     justify-content: flex-end;
   }
 
@@ -1053,6 +1031,27 @@
     color: #ffe3a3;
     text-decoration: none;
     font-weight: 600;
+    padding: 10px 16px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    transition: all 0.2s ease;
+  }
+
+  .footer-links a:hover {
+    background: rgba(255, 217, 151, 0.12);
+    border-color: rgba(255, 217, 151, 0.3);
+  }
+
+  .footer-links a.auth-button {
+    background: linear-gradient(135deg, #f2b24f, #ffdb96);
+    color: #10212d;
+    border: 0;
+    font-weight: 700;
+  }
+
+  .footer-links a.auth-button:hover {
+    background: linear-gradient(135deg, #ffb24f, #ffc96f);
   }
 
   @media (max-width: 960px) {
@@ -1098,12 +1097,19 @@
 
     .page-footer {
       grid-template-columns: 1fr;
-      gap: 20px 14px;
-      margin-top: 24px;
+      gap: 14px;
+      margin-top: 20px;
+      padding-top: 16px;
     }
 
     .footer-links {
       justify-content: flex-start;
+      flex-direction: column;
+    }
+
+    .footer-links a {
+      width: 100%;
+      text-align: center;
     }
 
     .diagram-arrow {
@@ -1216,41 +1222,32 @@
 
     .page-footer {
       grid-template-columns: 1fr;
-      gap: 14px;
+      gap: 12px;
       margin-top: 12px;
       padding-top: 12px;
     }
 
-    .footer-main {
-      gap: 10px;
+    .footer-info {
+      gap: 4px;
     }
 
-    .footer-brand {
-      gap: 10px;
-    }
-
-    .footer-mark {
-      width: 28px;
-      height: 28px;
-    }
-
-    .footer-title {
+    .footer-quota {
       font-size: 0.85rem;
-      margin: 0;
     }
 
-    .footer-copy {
+    .footer-note {
       font-size: 0.75rem;
-      margin: 2px 0 0;
     }
 
-    .footer-promise {
-      display: none;
+    .footer-links {
+      flex-direction: column;
+      gap: 8px;
     }
 
     .footer-links a {
-      font-size: 0.9rem;
-      padding: 10px 14px;
+      font-size: 0.85rem;
+      padding: 10px 12px;
+      width: 100%;
     }
   }
 </style>
