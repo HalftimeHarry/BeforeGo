@@ -474,9 +474,13 @@
     background:
       linear-gradient(180deg, rgba(5, 16, 22, 0.88), rgba(10, 27, 35, 0.82)),
       radial-gradient(circle at top, rgba(242, 184, 75, 0.12), transparent 32%);
-    display: grid;
-    grid-template-rows: auto auto 1fr;
+    display: flex;
+    flex-direction: column;
     gap: 12px;
+    overflow-y: auto;
+    position: sticky;
+    top: 0;
+    height: 100vh;
   }
 
   .sidebar-brand img {
@@ -529,7 +533,6 @@
   }
 
   .sidebar-meta {
-    align-self: end;
     display: grid;
     gap: 14px;
   }
