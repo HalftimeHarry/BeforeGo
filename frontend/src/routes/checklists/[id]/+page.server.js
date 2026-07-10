@@ -1,5 +1,5 @@
 import { error, redirect } from '@sveltejs/kit';
-import { isMissingCollectionContext, listRecommendedProducts } from '$lib/server/pocketbase';
+import { listRecommendedProducts } from '$lib/server/pocketbase';
 
 export const load = async ({ locals, params, url }) => {
   if (!locals.user) {
@@ -30,10 +30,8 @@ export const load = async ({ locals, params, url }) => {
 
   try {
     recommendations = await listRecommendedProducts(locals.pb, activity.category, 4);
-  } catch (recommendationError) {
-    if (!isMissingCollectionContext(recommendationError)) {
-      throw recommendationError;
-    }
+  } catch {
+    // recommendations are non-critical — silently degrade if unavailable
   }
 
   return {
