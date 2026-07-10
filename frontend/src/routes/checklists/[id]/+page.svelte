@@ -515,5 +515,50 @@
     .recommendation-grid {
       grid-template-columns: 1fr;
     }
+
+    /* Stack table rows: icon + label on top, textarea below */
+    table, thead, tbody, tr, td {
+      display: block;
+    }
+
+    thead {
+      display: none;
+    }
+
+    tbody tr {
+      padding: 10px 0;
+    }
+
+    td {
+      border-top: none;
+      padding: 4px 14px;
+    }
+
+    .status-cell {
+      display: inline-block;
+      width: auto;
+      vertical-align: middle;
+      padding-right: 0;
+    }
+
+    /* Item label cell sits inline next to the icon */
+    tbody td:nth-child(2) {
+      display: inline-block;
+      width: calc(100% - 70px);
+      vertical-align: middle;
+      padding-left: 8px;
+    }
+
+    /* Textarea drops to its own full-width row */
+    tbody td:nth-child(3) {
+      display: block;
+      width: 100%;
+      padding-top: 8px;
+      border-top: none;
+    }
+
+    tbody tr {
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
   }
 </style>
