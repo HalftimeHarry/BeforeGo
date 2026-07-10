@@ -1,6 +1,6 @@
 FROM ghcr.io/muchobien/pocketbase:latest
 
-COPY backend/pb_hooks/ /pb_hooks/
+RUN mkdir -p /pb_hooks
 COPY backend/pb_migrations/ /pb_migrations/
 
 EXPOSE 8080
