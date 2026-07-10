@@ -413,14 +413,23 @@
       </a>
 
       <div class="topbar-actions">
-        <a class="secondary link-button" href="/pricing">Pricing</a>
+        <details class="guest-toggle">
+          <summary class="guest-toggle-summary">
+            Guest preview details
+            <span>{data.guestQuota?.remaining ?? 0} left</span>
+          </summary>
 
-        <div class="quota-pill guest-pill">
-          <span>{data.guestQuota?.remaining ?? 0} guest previews left</span>
-          <strong>Create an account after 3 previews</strong>
-        </div>
+          <div class="guest-toggle-body">
+            <a class="secondary link-button" href="/pricing">Pricing</a>
 
-        <a class="secondary link-button" href="/auth">Sign in or create account</a>
+            <div class="quota-pill guest-pill">
+              <span>{data.guestQuota?.remaining ?? 0} guest previews left</span>
+              <strong>Create an account after 3 previews</strong>
+            </div>
+
+            <a class="secondary link-button" href="/auth">Sign in or create account</a>
+          </div>
+        </details>
       </div>
     </header>
 
@@ -900,6 +909,42 @@
     justify-content: flex-end;
   }
 
+  .guest-toggle {
+    min-width: min(360px, 100%);
+  }
+
+  .guest-toggle-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 40px;
+    padding: 0 14px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.06);
+    color: #f4efe4;
+    font-weight: 600;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .guest-toggle-summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .guest-toggle-summary span {
+    font-size: 0.82rem;
+    color: #ffe5ab;
+  }
+
+  .guest-toggle-body {
+    margin-top: 10px;
+    display: grid;
+    justify-items: start;
+    gap: 8px;
+  }
+
   .quota-pill {
     display: grid;
     gap: 2px;
@@ -929,6 +974,11 @@
     .topbar-actions {
       width: 100%;
       justify-content: flex-start;
+    }
+
+    .guest-toggle {
+      width: 100%;
+      min-width: 0;
     }
   }
 

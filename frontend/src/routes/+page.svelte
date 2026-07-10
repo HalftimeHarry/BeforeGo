@@ -7,7 +7,7 @@
 
   export let data;
 
-  const examples = checklistScenarios.map((scenario) => scenario.label);
+  const examples = checklistScenarios.map((scenario) => scenario.label).slice(0, 8);
   /** @type {Record<string, string>} */
   const exampleIcons = {
     Camping: 'M12 4 5 10v10h14V10Zm0 4.2 3.9 3.1v5.7h-2.5v-3.3h-2.8v3.3H8.1v-5.7Z',
@@ -52,11 +52,6 @@
       ...$form,
       activity: example
     }));
-  }
-
-  /** @param {string} example */
-  function iconForExample(example) {
-    return exampleIcons[example] || exampleIcons.Camping;
   }
 
   /** @param {string} activityTitle */
@@ -197,10 +192,7 @@
                   class:selected={$form.activity === example}
                   on:click={() => chooseExample(example)}
                 >
-                  <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path d={iconForExample(example)} />
-                  </svg>
-                  <span>{example}</span>
+                  {example}
                 </button>
               {/each}
             </div>
@@ -364,10 +356,7 @@
                   class:selected={$form.activity === example}
                   on:click={() => chooseExample(example)}
                 >
-                  <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path d={iconForExample(example)} />
-                  </svg>
-                  <span>{example}</span>
+                  {example}
                 </button>
               {/each}
             </div>
@@ -709,13 +698,10 @@
     border: 1px solid transparent;
     font-weight: 500;
     align-items: center;
-  }
-
-  .chips button svg {
-    width: 16px;
-    height: 16px;
-    fill: currentColor;
-    stroke: none;
+    max-width: 220px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .chips button.selected {
@@ -1130,13 +1116,8 @@
       font-size: 0.85rem;
     }
 
-    .chips button span {
-      display: none;
-    }
-
-    .chips button svg {
-      width: 18px;
-      height: 18px;
+    .chips button {
+      max-width: 100%;
     }
   }
 
@@ -1211,13 +1192,8 @@
       font-size: 0.75rem;
     }
 
-    .chips button span {
-      display: none;
-    }
-
-    .chips button svg {
-      width: 16px;
-      height: 16px;
+    .chips button {
+      max-width: 100%;
     }
 
     .page-footer {
