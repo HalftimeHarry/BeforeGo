@@ -443,6 +443,15 @@
 {/if}
 
 <style>
+  @keyframes pulse {
+    0%, 100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.7;
+    }
+  }
+
   .app-shell {
     min-height: 100vh;
   }
@@ -725,15 +734,16 @@
     text-decoration: none;
     font-weight: 600;
     font-size: 0.88rem;
-    background: rgba(255, 255, 255, 0.06);
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    color: #f4efe4;
-    transition: background 0.2s ease, border-color 0.2s ease;
+    background: #4ade80;
+    border: none;
+    color: #0a1e1e;
+    transition: background 0.2s ease;
+    animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
   }
 
   .quota-action:hover {
-    background: rgba(255, 255, 255, 0.1);
-    border-color: rgba(255, 255, 255, 0.22);
+    background: #22c55e;
+    animation: none;
   }
 
   .account-card {
