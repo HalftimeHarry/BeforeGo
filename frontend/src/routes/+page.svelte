@@ -1084,6 +1084,18 @@
       padding: 16px;
     }
 
+    .content-visual {
+      display: none;
+    }
+
+    .guest-note {
+      display: none;
+    }
+
+    .access-card {
+      display: none;
+    }
+
     .page-footer {
       grid-template-columns: 1fr;
       gap: 20px 14px;
@@ -1096,15 +1108,6 @@
 
     .diagram-arrow {
       display: none;
-    }
-
-    .guest-note {
-      max-width: 100%;
-      margin: 12px 0 0;
-    }
-
-    .access-card {
-      margin-top: 14px;
     }
 
     h1 {
@@ -1147,25 +1150,24 @@
       padding: 12px;
     }
 
+    .sublede {
+      display: none;
+    }
+
     h1 {
       font-size: 1.6rem;
       margin: 0;
     }
 
-    .sublede {
-      font-size: 0.9rem;
-      margin: 4px 0 12px;
-    }
-
     .mobile-compose-logo {
       display: block;
-      width: min(140px, 50vw);
+      width: min(120px, 45vw);
       height: auto;
-      margin: -4px 0 6px;
+      margin: 0 0 12px;
     }
 
     .composer {
-      margin-top: 20px;
+      margin-top: 14px;
       gap: 10px;
     }
 
@@ -1177,6 +1179,7 @@
     button {
       padding: 12px 16px;
       font-size: 0.9rem;
+      width: 100%;
     }
 
     .label {
@@ -1189,7 +1192,7 @@
     }
 
     .examples {
-      margin-top: 18px;
+      margin-top: 12px;
     }
 
     .chips {
@@ -1206,79 +1209,20 @@
       display: none;
     }
 
-    .diagram-card {
-      padding: 14px 16px;
-      gap: 12px;
-    }
-
-    .diagram-step {
-      padding: 14px;
-    }
-
-    .step-title {
-      margin: 10px 0 4px;
-      font-size: 0.9rem;
-    }
-
-    .step-copy {
-      font-size: 0.85rem;
-    }
-
-    .weather-chip {
-      font-size: 0.75rem;
-      padding: 6px 10px;
-      margin: 0 0 10px;
-    }
-
-    .step-tag {
-      width: 24px;
-      height: 24px;
-      font-size: 0.7rem;
-    }
-
-    ul {
-      padding-left: 18px;
-      gap: 6px;
-      font-size: 0.85rem;
-    }
-
-    .guest-note {
-      margin: 10px 0 0;
-      gap: 10px;
-      font-size: 0.85rem;
-    }
-
-    .note-icon {
-      width: 28px;
-      height: 28px;
-      flex-shrink: 0;
-    }
-
-    .access-card {
-      margin-top: 12px;
-      padding: 12px 14px;
-      border-radius: 16px;
-    }
-
-    .access-title {
-      font-size: 0.85rem;
-      margin: 0;
-    }
-
-    .access-copy {
-      margin: 6px 0 0;
-      font-size: 0.8rem;
+    .chips button svg {
+      width: 16px;
+      height: 16px;
     }
 
     .page-footer {
       grid-template-columns: 1fr;
-      gap: 16px 12px;
-      margin-top: 16px;
-      padding-top: 16px;
+      gap: 14px;
+      margin-top: 12px;
+      padding-top: 12px;
     }
 
     .footer-main {
-      gap: 12px;
+      gap: 10px;
     }
 
     .footer-brand {
@@ -1286,61 +1230,27 @@
     }
 
     .footer-mark {
-      width: 32px;
-      height: 32px;
+      width: 28px;
+      height: 28px;
     }
 
     .footer-title {
-      font-size: 0.9rem;
+      font-size: 0.85rem;
+      margin: 0;
     }
 
     .footer-copy {
-      font-size: 0.8rem;
-      margin: 4px 0 0;
+      font-size: 0.75rem;
+      margin: 2px 0 0;
     }
 
     .footer-promise {
-      max-width: 100%;
+      display: none;
     }
 
-    .preview-title {
-      font-size: 0.95rem;
-      margin: 0 0 4px;
-    }
-
-    .preview-copy {
-      font-size: 0.8rem;
-    }
-
-    .recent-item {
-      gap: 12px;
-      padding: 12px;
-      border-radius: 16px;
-    }
-
-    .recent-item-icon {
-      width: 36px;
-      height: 36px;
-      border-radius: 10px;
-    }
-
-    .recent-item strong {
+    .footer-links a {
       font-size: 0.9rem;
-      margin: 4px 0 4px;
-    }
-
-    .recent-activity,
-    .recent-item span {
-      font-size: 0.75rem;
-    }
-
-    .recent-status {
-      padding: 6px 8px;
-      font-size: 0.7rem;
-    }
-
-    .place-toggle {
-      font-size: 0.85rem;
+      padding: 10px 14px;
     }
   }
 </style>
