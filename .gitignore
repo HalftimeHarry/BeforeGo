@@ -3,6 +3,8 @@ frontend/.svelte-kit/
 frontend/.vite/
 frontend/dist/
 frontend/npm-debug.log*
+frontend/.env
+.env
 
 # PocketBase runtime data - never commit the live database
 backend/pb_data/*.db

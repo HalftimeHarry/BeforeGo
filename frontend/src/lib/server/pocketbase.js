@@ -5,8 +5,11 @@ import { env as publicEnv } from '$env/dynamic/public';
 const FREE_PROMPT_LIMIT = 10;
 const POCKETBASE_URL =
   publicEnv.PUBLIC_POCKETBASE_URL ||
-  privateEnv.PUBLIC_POCKETBASE_URL ||
-  'http://127.0.0.1:8090';
+  privateEnv.PUBLIC_POCKETBASE_URL;
+
+if (!POCKETBASE_URL) {
+  throw new Error('PUBLIC_POCKETBASE_URL is not set. Add it to frontend/.env');
+}
 
 export function createPocketBase() {
   const pb = new PocketBase(POCKETBASE_URL);
