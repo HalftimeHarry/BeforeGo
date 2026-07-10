@@ -747,8 +747,9 @@
 
   .account-copy {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
     gap: 10px;
     min-width: 0;
   }
@@ -765,10 +766,16 @@
     min-height: 30px;
     padding: 0 10px;
     border-radius: 999px;
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    background: rgba(255, 255, 255, 0.06);
-    color: #f4efe4;
+    border: none;
+    background: #ff5555;
+    color: #fff;
     font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease;
+  }
+
+  .account-logout:hover {
+    background: #ff3333;
   }
 
   .account-card p {
