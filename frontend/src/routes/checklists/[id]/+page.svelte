@@ -105,7 +105,6 @@
             <tr>
               <th scope="col">Done</th>
               <th scope="col">Checklist item</th>
-              <th scope="col">Notes</th>
             </tr>
           </thead>
           <tbody>
@@ -124,12 +123,15 @@
                     <span>{index + 1}. {item.label}</span>
                   </label>
                 </td>
-                <td>
-                  <textarea
-                    name={`notes:${item.id}`}
-                    rows="2"
-                    placeholder="Add your own note"
-                  >{item.notes}</textarea>
+                <td class="note-cell">
+                  <details {... item.notes ? { open: true } : {}}>
+                    <summary>Add note</summary>
+                    <textarea
+                      name={`notes:${item.id}`}
+                      rows="2"
+                      placeholder="Add your own note"
+                    >{item.notes}</textarea>
+                  </details>
                 </td>
               </tr>
             {/each}
@@ -350,8 +352,42 @@
     flex: 0 0 auto;
   }
 
-  tbody td:nth-child(3) {
+  .note-cell {
     color: rgba(244, 239, 228, 0.72);
+    padding-top: 8px;
+    padding-bottom: 8px;
+  }
+
+  details summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.8rem;
+    color: rgba(255, 227, 163, 0.6);
+    cursor: pointer;
+    list-style: none;
+    user-select: none;
+    padding: 2px 0;
+  }
+
+  details summary::-webkit-details-marker { display: none; }
+
+  details summary::before {
+    content: '+';
+    font-size: 1rem;
+    font-weight: 700;
+    color: rgba(255, 227, 163, 0.6);
+    transition: transform 0.15s;
+    display: inline-block;
+  }
+
+  details[open] summary::before {
+    content: '−';
+  }
+
+  details[open] summary {
+    color: rgba(255, 227, 163, 0.9);
+    margin-bottom: 6px;
   }
 
   textarea {
@@ -514,6 +550,51 @@
 
     .recommendation-grid {
       grid-template-columns: 1fr;
+    }
+
+    /* Stack table rows: icon + label on top, textarea below */
+    table, thead, tbody, tr, td {
+      display: block;
+    }
+
+    thead {
+      display: none;
+    }
+
+    tbody tr {
+      padding: 10px 0;
+    }
+
+    td {
+      border-top: none;
+      padding: 4px 14px;
+    }
+
+    .status-cell {
+      display: inline-block;
+      width: auto;
+      vertical-align: middle;
+      padding-right: 0;
+    }
+
+    /* Item label cell sits inline next to the icon */
+    tbody td:nth-child(2) {
+      display: inline-block;
+      width: calc(100% - 70px);
+      vertical-align: middle;
+      padding-left: 8px;
+    }
+
+    /* Textarea drops to its own full-width row */
+    tbody td.note-cell {
+      display: block;
+      width: 100%;
+      padding-top: 8px;
+      border-top: none;
+    }
+
+    tbody tr {
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
     }
   }
 </style>

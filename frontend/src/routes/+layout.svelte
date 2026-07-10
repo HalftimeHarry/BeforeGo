@@ -474,9 +474,13 @@
     background:
       linear-gradient(180deg, rgba(5, 16, 22, 0.88), rgba(10, 27, 35, 0.82)),
       radial-gradient(circle at top, rgba(242, 184, 75, 0.12), transparent 32%);
-    display: grid;
-    grid-template-rows: auto auto 1fr;
+    display: flex;
+    flex-direction: column;
     gap: 12px;
+    overflow-y: auto;
+    position: sticky;
+    top: 0;
+    height: 100vh;
   }
 
   .sidebar-brand img {
@@ -503,7 +507,7 @@
     border-radius: 7px;
     color: #f4efe4;
     text-decoration: none;
-    background: rgba(255, 255, 255, 0.06);
+    background: #1d6fa4;
     border: 1px solid rgba(255, 255, 255, 0.14);
     box-shadow: none;
     font-weight: 600;
@@ -513,7 +517,7 @@
   }
 
   .sidebar-link:hover {
-    background: rgba(255, 255, 255, 0.1);
+    background: #1a5f8c;
     border-color: rgba(255, 255, 255, 0.22);
   }
 
@@ -529,7 +533,6 @@
   }
 
   .sidebar-meta {
-    align-self: end;
     display: grid;
     gap: 14px;
   }
