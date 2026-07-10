@@ -5,5 +5,5 @@ COPY pb_migrations/ /pb_migrations/
 
 EXPOSE 8080
 
-ENV PORT=8080
-CMD ["/bin/sh", "-c", "/usr/local/bin/pocketbase serve --http=0.0.0.0:${PORT} --dir=/pb_data --hooksDir=/pb_hooks --migrationsDir=/pb_migrations"]
+ENTRYPOINT []
+CMD ["/usr/local/bin/pocketbase", "serve", "--http=0.0.0.0:8080", "--dir=/pb_data", "--hooksDir=/pb_hooks", "--migrationsDir=/pb_migrations"]
