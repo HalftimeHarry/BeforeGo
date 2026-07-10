@@ -340,7 +340,7 @@
               <p class="feedback success">{$message}</p>
             {/if}
 
-            <button type="submit" disabled={$submitting}>
+            <button type="submit" disabled={$submitting} class="continue-button">
               <span>{$submitting ? 'Checking...' : 'Continue'}</span>
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M5 12h12M13 6l6 6-6 6" />
@@ -377,12 +377,14 @@
             <div class="diagram-step">
               <span class="step-tag">2</span>
               <p class="step-title">BeforeGo builds the checklist</p>
-              <p class="weather-chip">{activeScenario.weatherLabel}</p>
-              <ul>
-                {#each activeScenario.checklist as item}
-                  <li>{item}</li>
-                {/each}
-              </ul>
+              <details class="preview-collapse">
+                <summary>Preview checklist items</summary>
+                <ul>
+                  {#each activeScenario.checklist as item}
+                    <li>{item}</li>
+                  {/each}
+                </ul>
+              </details>
             </div>
 
             <div class="diagram-arrow" aria-hidden="true"></div>
@@ -398,8 +400,8 @@
 
       <footer class="page-footer">
         <div class="footer-info">
-          <p class="footer-quota">3 guest previews left</p>
-          <p class="footer-note">Create an account after 3 previews</p>
+          <p class="footer-quota">{data.guestQuota?.remaining ?? 0} of {data.guestQuota?.limit ?? 3} guest previews left</p>
+          <p class="footer-note">Only your latest guest preview is shown.</p>
         </div>
 
         <div class="footer-links">
@@ -667,6 +669,11 @@
     cursor: progress;
   }
 
+  .continue-button {
+    background: linear-gradient(135deg, #3fbe6d, #97e6a1);
+    color: #0f2a1a;
+  }
+
   .feedback {
     margin: 0;
     font-size: 0.95rem;
@@ -790,6 +797,21 @@
     font-size: 0.85rem;
     font-weight: 700;
     letter-spacing: 0.02em;
+  }
+
+  .preview-collapse {
+    margin-top: 2px;
+  }
+
+  .preview-collapse summary {
+    cursor: pointer;
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: rgba(255, 228, 171, 0.95);
+  }
+
+  .preview-collapse ul {
+    margin-top: 10px;
   }
 
   .diagram-arrow {
